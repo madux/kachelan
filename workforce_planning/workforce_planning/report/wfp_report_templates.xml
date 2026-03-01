@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════
+         WORKFORCE GAP ANALYSIS — PDF Report
+    ════════════════════════════════════════ -->
+    <template id="report_wfp_gap_analysis_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Header -->
+                        <div class="row mb-4">
+                            <div class="col-8">
+                                <h2>Workforce Gap Analysis</h2>
+                                <h3 t-field="doc.title"/>
+                                <p class="text-muted">
+                                    <strong>Reference:</strong> <span t-field="doc.name"/>  |
+                                    <strong>Period:</strong> <span t-field="doc.period"/> |
+                                    <strong>Date:</strong> <span t-field="doc.date" t-options='{"widget":"date"}'/>
+                                </p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <span t-if="doc.state == 'approved'"
+                                      class="badge text-bg-success fs-6">APPROVED</span>
+                                <span t-elif="doc.state == 'confirmed'"
+                                      class="badge text-bg-info fs-6">CONFIRMED</span>
+                                <span t-else=""
+                                      class="badge text-bg-warning fs-6">DRAFT</span>
+                            </div>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div class="row mb-4">
+                            <div class="col-3 text-center border rounded p-2">
+                                <div class="fs-4 fw-bold" t-field="doc.total_demand"/>
+                                <small class="text-muted">Total Demand</small>
+                            </div>
+                            <div class="col-3 text-center border rounded p-2">
+                                <div class="fs-4 fw-bold" t-field="doc.total_supply"/>
+                                <small class="text-muted">Total Supply</small>
+                            </div>
+                            <div class="col-3 text-center border rounded p-2">
+                                <div class="fs-4 fw-bold"
+                                     t-attf-style="color: #{doc.total_gap &gt; 0 and '#dc3545' or '#198754'}"
+                                     t-field="doc.total_gap"/>
+                                <small class="text-muted">Net Gap</small>
+                            </div>
+                            <div class="col-3 text-center border rounded p-2">
+                                <div class="fs-5 fw-bold" t-field="doc.critical_risk_roles"/>
+                                <small class="text-muted">Critical Risk Roles</small>
+                            </div>
+                        </div>
+
+                        <!-- Gap Lines Table -->
+                        <h4>Gap Analysis by Role</h4>
+                        <table class="table table-sm table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Role / Position</th>
+                                    <th>Department</th>
+                                    <th class="text-center">Required</th>
+                                    <th class="text-center">Available</th>
+                                    <th class="text-center">Gap</th>
+                                    <th>Gap Type</th>
+                                    <th>Criticality</th>
+                                    <th>Proposed Solution</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.gap_line_ids" t-as="line">
+                                    <tr>
+                                        <td t-field="line.job_title"/>
+                                        <td t-field="line.department_id"/>
+                                        <td class="text-center" t-field="line.demand_count"/>
+                                        <td class="text-center" t-field="line.supply_count"/>
+                                        <td class="text-center fw-bold"
+                                            t-attf-style="color: #{line.gap_count &gt; 0 and '#dc3545' or '#198754'}"
+                                            t-field="line.gap_count"/>
+                                        <td t-field="line.gap_type"/>
+                                        <td t-field="line.criticality"/>
+                                        <td t-field="line.proposed_solution"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Recommendations -->
+                        <t t-if="doc.recommendations">
+                            <h4 class="mt-4">Recommendations</h4>
+                            <div t-field="doc.recommendations"/>
+                        </t>
+
+                        <!-- Footer info -->
+                        <div class="row mt-4 border-top pt-3">
+                            <div class="col-6">
+                                <small>Prepared by: <strong t-field="doc.responsible_id"/></small>
+                            </div>
+                            <div class="col-6 text-end">
+                                <small>Generated: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y %H:%M')"/></small>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ════════════════════════════════════════
+         WORKFORCE RISK REGISTER — PDF Report
+    ════════════════════════════════════════ -->
+    <template id="report_wfp_risk_register_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-3">
+                            <div class="col-8">
+                                <h2>Workforce Risk Report</h2>
+                                <h3 t-field="doc.risk_title"/>
+                                <p class="text-muted">
+                                    Ref: <span t-field="doc.name"/> |
+                                    Identified: <span t-field="doc.date_identified" t-options='{"widget":"date"}'/>
+                                </p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <t t-if="doc.risk_level == 'critical'">
+                                    <span class="badge text-bg-danger fs-5">CRITICAL</span>
+                                </t>
+                                <t t-elif="doc.risk_level == 'high'">
+                                    <span class="badge text-bg-warning fs-5">HIGH</span>
+                                </t>
+                                <t t-elif="doc.risk_level == 'medium'">
+                                    <span class="badge text-bg-info fs-5">MEDIUM</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge text-bg-success fs-5">LOW</span>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-3 border rounded p-2 text-center">
+                                <div class="fs-5 fw-bold" t-field="doc.probability_pct"/>
+                                <small class="text-muted">Probability %</small>
+                            </div>
+                            <div class="col-3 border rounded p-2 text-center">
+                                <div class="fs-5 fw-bold" t-field="doc.employees_at_risk"/>
+                                <small class="text-muted">Staff at Risk</small>
+                            </div>
+                            <div class="col-3 border rounded p-2 text-center">
+                                <div class="fs-5 fw-bold" t-field="doc.estimated_impact" t-options='{"widget":"monetary"}'/>
+                                <small class="text-muted">Est. Impact</small>
+                            </div>
+                            <div class="col-3 border rounded p-2 text-center">
+                                <div class="fs-5 fw-bold" t-field="doc.mitigation_status"/>
+                                <small class="text-muted">Mitigation Status</small>
+                            </div>
+                        </div>
+                        <h4>Risk Description</h4>
+                        <div t-field="doc.risk_description" class="mb-3"/>
+                        <h4>Mitigation Plan</h4>
+                        <div t-field="doc.mitigation_plan" class="mb-3"/>
+                        <div class="row border-top pt-3">
+                            <div class="col-6">
+                                <small>Risk Owner: <strong t-field="doc.risk_owner_id"/></small>
+                            </div>
+                            <div class="col-6 text-end">
+                                <small>Mitigation Deadline: <span t-field="doc.mitigation_deadline" t-options='{"widget":"date"}'/></small>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ════════════════════════════════════════
+         BUDGET PLAN — PDF Report
+    ════════════════════════════════════════ -->
+    <template id="report_wfp_budget_plan_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Workforce Budget Plan</h2>
+                        <h3 t-field="doc.title"/>
+                        <p class="text-muted">
+                            Ref: <span t-field="doc.name"/> |
+                            Period: <span t-field="doc.period"/> |
+                            Status: <strong t-field="doc.state"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Budget Category</th>
+                                    <th class="text-end">Budgeted</th>
+                                    <th class="text-end">Actual Spend</th>
+                                    <th class="text-end">Variance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Payroll</td>
+                                    <td class="text-end" t-field="doc.payroll_budget" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-field="doc.payroll_actual" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-attf-style="color: #{doc.payroll_variance &lt; 0 and '#dc3545' or '#198754'}"
+                                        t-field="doc.payroll_variance" t-options='{"widget":"monetary"}'/>
+                                </tr>
+                                <tr>
+                                    <td>Benefits &amp; Allowances</td>
+                                    <td class="text-end" t-field="doc.benefits_budget" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-field="doc.benefits_actual" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-attf-style="color: #{doc.benefits_variance &lt; 0 and '#dc3545' or '#198754'}"
+                                        t-field="doc.benefits_variance" t-options='{"widget":"monetary"}'/>
+                                </tr>
+                                <tr>
+                                    <td>Training &amp; Development</td>
+                                    <td class="text-end" t-field="doc.training_budget" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-field="doc.training_actual" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-attf-style="color: #{doc.training_variance &lt; 0 and '#dc3545' or '#198754'}"
+                                        t-field="doc.training_variance" t-options='{"widget":"monetary"}'/>
+                                </tr>
+                                <tr>
+                                    <td>Overtime</td>
+                                    <td class="text-end" t-field="doc.overtime_budget" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-field="doc.overtime_actual" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-attf-style="color: #{doc.overtime_variance &lt; 0 and '#dc3545' or '#198754'}"
+                                        t-field="doc.overtime_variance" t-options='{"widget":"monetary"}'/>
+                                </tr>
+                                <tr>
+                                    <td>Recruitment</td>
+                                    <td class="text-end" t-field="doc.recruitment_budget" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-field="doc.recruitment_actual" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end">–</td>
+                                </tr>
+                                <tr class="table-dark fw-bold">
+                                    <td>TOTAL</td>
+                                    <td class="text-end" t-field="doc.total_budget" t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-field="doc.total_actual"  t-options='{"widget":"monetary"}'/>
+                                    <td class="text-end" t-attf-style="color: #{doc.total_variance &lt; 0 and '#dc3545' or '#90EE90'}"
+                                        t-field="doc.total_variance" t-options='{"widget":"monetary"}'/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>
+                            <strong>Budget Utilisation:</strong>
+                            <span t-field="doc.budget_utilisation"/>%
+                        </p>
+                        <t t-if="doc.budget_justification">
+                            <h4>Budget Justification</h4>
+                            <div t-field="doc.budget_justification"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ════════════════════════════════════════
+         SUCCESSION PLAN — PDF Report
+    ════════════════════════════════════════ -->
+    <template id="report_wfp_succession_plan_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Succession Plan</h2>
+                        <h3 t-field="doc.title"/>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr><th>Critical Role:</th><td t-field="doc.critical_role"/></tr>
+                                    <tr><th>Criticality:</th><td t-field="doc.role_criticality"/></tr>
+                                    <tr><th>Incumbent:</th><td t-field="doc.incumbent_id"/></tr>
+                                    <tr><th>Expected Vacancy:</th><td t-field="doc.expected_vacancy_date" t-options='{"widget":"date"}'/></tr>
+                                    <tr><th>Succession Risk:</th>
+                                        <td>
+                                            <span t-if="doc.succession_risk == 'high'"   class="badge text-bg-danger">HIGH RISK</span>
+                                            <span t-elif="doc.succession_risk == 'medium'" class="badge text-bg-warning">MEDIUM</span>
+                                            <span t-else=""                                class="badge text-bg-success">LOW</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <h4>Succession Candidates</h4>
+                        <table class="table table-sm table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Candidate</th>
+                                    <th>Current Role</th>
+                                    <th>Readiness</th>
+                                    <th>Key Strengths</th>
+                                    <th>Development Gaps</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.candidate_line_ids" t-as="c">
+                                    <tr>
+                                        <td class="text-center fw-bold" t-field="c.priority"/>
+                                        <td t-field="c.employee_id"/>
+                                        <td t-field="c.current_job_id"/>
+                                        <td t-field="c.readiness"/>
+                                        <td t-field="c.key_strengths"/>
+                                        <td t-field="c.development_gaps"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <t t-if="doc.development_plan">
+                            <h4>Development Plan</h4>
+                            <div t-field="doc.development_plan"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

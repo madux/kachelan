@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wfp_risk_register_form" model="ir.ui.view">
+        <field name="name">wfp.risk.register.form</field>
+        <field name="model">wfp.risk.register</field>
+        <field name="arch" type="xml">
+            <form string="Workforce Risk Register">
+                <header>
+                    <button name="action_mitigate" string="Start Mitigating" type="object" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_resolve"  string="Mark Resolved"    type="object" class="btn-success" invisible="state not in ['open','mitigating']"/>
+                    <button name="action_accept"   string="Accept Risk"      type="object" invisible="state not in ['open','mitigating']"/>
+                    <button name="action_reopen"   string="Reopen"           type="object" invisible="state not in ['resolved','accepted']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,mitigating,resolved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="CRITICAL" bg_color="bg-danger"
+                            invisible="risk_level != 'critical'"/>
+                    <widget name="web_ribbon" title="HIGH RISK" bg_color="bg-warning"
+                            invisible="risk_level != 'high'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="risk_title" placeholder="Risk Title..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Classification">
+                            <field name="risk_type"/>
+                            <field name="risk_level" widget="badge"
+                                   decoration-danger="risk_level in ['critical','high']"
+                                   decoration-warning="risk_level == 'medium'"
+                                   decoration-success="risk_level == 'low'"/>
+                            <field name="department_id"/>
+                            <field name="period"/>
+                            <field name="date_identified"/>
+                            <field name="risk_owner_id"/>
+                        </group>
+                        <group string="Measurement">
+                            <field name="affected_roles"/>
+                            <field name="employees_at_risk"/>
+                            <field name="probability_pct"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="estimated_impact" widget="monetary"/>
+                            <field name="risk_score" readonly="1" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Risk Description" name="description">
+                            <field name="risk_description" nolabel="1"/>
+                        </page>
+                        <page string="Mitigation Plan" name="mitigation">
+                            <group>
+                                <group>
+                                    <field name="mitigation_owner_id"/>
+                                    <field name="mitigation_deadline"/>
+                                    <field name="mitigation_status" widget="badge"
+                                           decoration-warning="mitigation_status == 'in_progress'"
+                                           decoration-success="mitigation_status == 'completed'"/>
+                                    <field name="residual_risk_level" widget="badge"
+                                           decoration-danger="residual_risk_level in ['critical','high']"
+                                           decoration-warning="residual_risk_level == 'medium'"
+                                           decoration-success="residual_risk_level == 'low'"/>
+                                </group>
+                            </group>
+                            <group string="Mitigation Actions">
+                                <field name="mitigation_plan" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_risk_register_list" model="ir.ui.view">
+        <field name="name">wfp.risk.register.list</field>
+        <field name="model">wfp.risk.register</field>
+        <field name="arch" type="xml">
+            <list string="Risk Register"
+                  decoration-danger="risk_level == 'critical'"
+                  decoration-warning="risk_level == 'high'"
+                  decoration-muted="state in ['resolved','accepted']">
+                <field name="name"/>
+                <field name="risk_title"/>
+                <field name="risk_type"/>
+                <field name="department_id"/>
+                <field name="affected_roles"/>
+                <field name="employees_at_risk"/>
+                <field name="probability_pct"/>
+                <field name="risk_level" widget="badge"
+                       decoration-danger="risk_level in ['critical','high']"
+                       decoration-warning="risk_level == 'medium'"
+                       decoration-success="risk_level == 'low'"/>
+                <field name="estimated_impact" widget="monetary" optional="show"/>
+                <field name="risk_score"       widget="monetary" optional="show"/>
+                <field name="mitigation_status" widget="badge"
+                       decoration-success="mitigation_status == 'completed'" optional="show"/>
+                <field name="risk_owner_id"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'open'"
+                       decoration-warning="state == 'mitigating'"
+                       decoration-success="state == 'resolved'"
+                       decoration-muted="state == 'accepted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wfp_risk_register_kanban" model="ir.ui.view">
+        <field name="name">wfp.risk.register.kanban</field>
+        <field name="model">wfp.risk.register</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="risk_level" class="o_kanban_mobile">
+                <field name="risk_title"/>
+                <field name="risk_type"/>
+                <field name="risk_level"/>
+                <field name="state"/>
+                <field name="employees_at_risk"/>
+                <field name="mitigation_status"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="risk_title"/></strong>
+                            <div class="text-muted mt-1">
+                                <field name="risk_type"/> ·
+                                <field name="department_id"/>
+                            </div>
+                            <div class="mt-2 d-flex gap-1">
+                                <field name="risk_level" widget="badge"/>
+                                <field name="state"      widget="badge"/>
+                            </div>
+                            <div class="text-muted mt-1" t-if="record.employees_at_risk.value">
+                                <i class="fa fa-users"/> <field name="employees_at_risk"/> at risk
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_wfp_risk_search" model="ir.ui.view">
+        <field name="name">wfp.risk.register.search</field>
+        <field name="model">wfp.risk.register</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="risk_title"/>
+                <field name="risk_type"/>
+                <field name="department_id"/>
+                <field name="risk_owner_id"/>
+                <filter name="open"      string="Open"     domain="[('state','=','open')]"/>
+                <filter name="critical"  string="Critical" domain="[('risk_level','=','critical')]"/>
+                <filter name="high"      string="High Risk" domain="[('risk_level','=','high')]"/>
+                <filter name="unmitigated" string="No Mitigation Started"
+                        domain="[('mitigation_status','=','not_started'),('state','=','open')]"/>
+                <separator/>
+                <group expand="1" string="Group By">
+                    <filter string="Risk Level"   name="group_level" context="{'group_by':'risk_level'}"/>
+                    <filter string="Risk Type"    name="group_type"  context="{'group_by':'risk_type'}"/>
+                    <filter string="Department"   name="group_dept"  context="{'group_by':'department_id'}"/>
+                    <filter string="Status"       name="group_state" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_wfp_risk_register" model="ir.actions.act_window">
+        <field name="name">Risk Register</field>
+        <field name="res_model">wfp.risk.register</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_wfp_risk_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No risks recorded yet</p>
+            <p>Identify and track workforce risks — retirement waves, high turnover, critical skill dependency and compliance risks.</p>
+        </field>
+    </record>
+
+</odoo>

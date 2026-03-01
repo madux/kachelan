@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════
+         GAP ANALYSIS
+    ════════════════════════════════════════════════════ -->
+    <record id="view_wfp_gap_analysis_form" model="ir.ui.view">
+        <field name="name">wfp.gap.analysis.form</field>
+        <field name="model">wfp.gap.analysis</field>
+        <field name="arch" type="xml">
+            <form string="Gap Analysis">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="btn-success"
+                            groups="workforce_planning.group_wfp_manager"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="Analysis Title..."/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="period"/>
+                            <field name="date"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group string="Summary">
+                            <field name="demand_forecast_id"/>
+                            <field name="supply_analysis_id"/>
+                            <field name="total_demand"/>
+                            <field name="total_supply"/>
+                            <field name="total_gap" readonly="1"
+                                   decoration-danger="total_gap &gt; 0"
+                                   decoration-success="total_gap &lt;= 0"/>
+                            <field name="gap_type_summary" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Gap Lines" name="lines">
+                            <group string="Summary" class="o_group_col_4">
+                                <field name="shortage_roles" readonly="1" decoration-danger="shortage_roles &gt; 0"/>
+                                <field name="overstaffed_roles" readonly="1" decoration-warning="overstaffed_roles &gt; 0"/>
+                                <field name="critical_risk_roles" readonly="1" decoration-danger="critical_risk_roles &gt; 0"/>
+                            </group>
+                            <field name="gap_line_ids">
+                                <list editable="bottom">
+                                    <field name="job_title"/>
+                                    <field name="job_id"/>
+                                    <field name="department_id"/>
+                                    <field name="demand_count"/>
+                                    <field name="supply_count"/>
+                                    <field name="gap_count" readonly="1"
+                                           decoration-danger="gap_count &gt; 0"
+                                           decoration-warning="gap_count &lt; 0"/>
+                                    <field name="gap_type" readonly="1" widget="badge"
+                                           decoration-danger="gap_type == 'shortage' or gap_type == 'critical_risk'"
+                                           decoration-warning="gap_type == 'overstaffed'"/>
+                                    <field name="criticality" widget="badge"
+                                           decoration-danger="criticality in ['critical','high']"
+                                           decoration-warning="criticality == 'medium'"/>
+                                    <field name="proposed_solution"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recommendations" name="recs">
+                            <field name="recommendations" nolabel="1"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_gap_analysis_list" model="ir.ui.view">
+        <field name="name">wfp.gap.analysis.list</field>
+        <field name="model">wfp.gap.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Gap Analyses" decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department_id"/>
+                <field name="period"/>
+                <field name="total_demand"/>
+                <field name="total_supply"/>
+                <field name="total_gap" decoration-danger="total_gap &gt; 0"/>
+                <field name="shortage_roles" decoration-danger="shortage_roles &gt; 0"/>
+                <field name="critical_risk_roles" decoration-danger="critical_risk_roles &gt; 0"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wfp_gap_analysis" model="ir.actions.act_window">
+        <field name="name">Gap Analysis</field>
+        <field name="res_model">wfp.gap.analysis</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Gap Analysis</p>
+            <p>Compare future demand vs current supply to identify skill shortages, overstaffing and critical risk roles.</p>
+        </field>
+    </record>
+
+</odoo>

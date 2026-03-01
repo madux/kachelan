@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wfp_succession_plan_form" model="ir.ui.view">
+        <field name="name">wfp.succession.plan.form</field>
+        <field name="model">wfp.succession.plan</field>
+        <field name="arch" type="xml">
+            <form string="Succession Plan">
+                <header>
+                    <button name="action_activate" string="Activate"      type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_review"   string="Under Review"  type="object" invisible="state != 'active'"/>
+                    <button name="action_complete" string="Mark Completed" type="object" invisible="state != 'under_review'"/>
+                    <button name="action_draft"    string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,under_review,completed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="High Risk" bg_color="bg-danger"
+                            invisible="succession_risk != 'high'"/>
+                    <widget name="web_ribbon" title="Medium Risk" bg_color="bg-warning"
+                            invisible="succession_risk != 'medium'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="Plan Title..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Position Details">
+                            <field name="critical_role"/>
+                            <field name="job_id"/>
+                            <field name="role_criticality" widget="badge"
+                                   decoration-danger="role_criticality == 'executive'"
+                                   decoration-warning="role_criticality in ['critical','hard_to_fill']"/>
+                            <field name="department_id"/>
+                            <field name="period"/>
+                        </group>
+                        <group string="Incumbent &amp; Risk">
+                            <field name="incumbent_id"/>
+                            <field name="expected_vacancy_date"/>
+                            <field name="succession_risk" readonly="1" widget="badge"
+                                   decoration-danger="succession_risk == 'high'"
+                                   decoration-warning="succession_risk == 'medium'"
+                                   decoration-success="succession_risk == 'low'"/>
+                            <field name="responsible_id"/>
+                            <field name="training_plan_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Succession Candidates" name="candidates">
+                            <field name="candidate_line_ids">
+                                <list editable="bottom">
+                                    <field name="priority" string="Rank"/>
+                                    <field name="employee_id"/>
+                                    <field name="current_job_id" readonly="1"/>
+                                    <field name="readiness" widget="badge"
+                                           decoration-success="readiness == 'ready_now'"
+                                           decoration-warning="readiness == '1_2_years'"
+                                           decoration-danger="readiness == 'needs_dev'"/>
+                                    <field name="key_strengths"/>
+                                    <field name="development_gaps"/>
+                                    <field name="development_actions"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Competency Profile" name="competency">
+                            <field name="competency_profile" nolabel="1"/>
+                        </page>
+                        <page string="Development Plan" name="devplan">
+                            <field name="development_plan" nolabel="1"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_succession_plan_list" model="ir.ui.view">
+        <field name="name">wfp.succession.plan.list</field>
+        <field name="model">wfp.succession.plan</field>
+        <field name="arch" type="xml">
+            <list string="Succession Plans" decoration-danger="succession_risk == 'high'"
+                  decoration-warning="succession_risk == 'medium'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="critical_role"/>
+                <field name="role_criticality" widget="badge"
+                       decoration-danger="role_criticality == 'executive'"
+                       decoration-warning="role_criticality in ['critical','hard_to_fill']"/>
+                <field name="department_id"/>
+                <field name="incumbent_id"/>
+                <field name="expected_vacancy_date"/>
+                <field name="succession_risk" widget="badge"
+                       decoration-danger="succession_risk == 'high'"
+                       decoration-warning="succession_risk == 'medium'"
+                       decoration-success="succession_risk == 'low'"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'active'"
+                       decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wfp_succession_plan" model="ir.actions.act_window">
+        <field name="name">Succession Planning</field>
+        <field name="res_model">wfp.succession.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_role_criticality': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Succession Plan</p>
+            <p>Identify and prepare future leaders for critical positions, executive roles and hard-to-fill technical roles.</p>
+        </field>
+    </record>
+
+</odoo>

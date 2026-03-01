@@ -1,0 +1,43 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_wfp_supply_user,wfp.supply.analysis user,model_wfp_supply_analysis,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_supply_manager,wfp.supply.analysis manager,model_wfp_supply_analysis,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_supply_skill_user,wfp.supply.skill.line user,model_wfp_supply_skill_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_supply_skill_manager,wfp.supply.skill.line manager,model_wfp_supply_skill_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_demand_user,wfp.demand.forecast user,model_wfp_demand_forecast,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_demand_manager,wfp.demand.forecast manager,model_wfp_demand_forecast,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_demand_driver_user,wfp.demand.driver.line user,model_wfp_demand_driver_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_demand_driver_manager,wfp.demand.driver.line manager,model_wfp_demand_driver_line,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_demand_position_user,wfp.demand.position.line user,model_wfp_demand_position_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_demand_position_manager,wfp.demand.position.line manager,model_wfp_demand_position_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_gap_user,wfp.gap.analysis user,model_wfp_gap_analysis,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_gap_manager,wfp.gap.analysis manager,model_wfp_gap_analysis,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_gap_line_user,wfp.gap.line user,model_wfp_gap_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_gap_line_manager,wfp.gap.line manager,model_wfp_gap_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_recruitment_user,wfp.recruitment.plan user,model_wfp_recruitment_plan,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_recruitment_manager,wfp.recruitment.plan manager,model_wfp_recruitment_plan,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_recruitment_position_user,wfp.recruitment.position.line user,model_wfp_recruitment_position_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_recruitment_position_manager,wfp.recruitment.position.line manager,model_wfp_recruitment_position_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_training_user,wfp.training.plan user,model_wfp_training_plan,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_training_manager,wfp.training.plan manager,model_wfp_training_plan,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_succession_user,wfp.succession.plan user,model_wfp_succession_plan,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_succession_manager,wfp.succession.plan manager,model_wfp_succession_plan,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_succession_candidate_user,wfp.succession.candidate.line user,model_wfp_succession_candidate_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_succession_candidate_manager,wfp.succession.candidate.line manager,model_wfp_succession_candidate_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_budget_user,wfp.budget.plan user,model_wfp_budget_plan,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_budget_manager,wfp.budget.plan manager,model_wfp_budget_plan,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_budget_cost_user,wfp.budget.cost.line user,model_wfp_budget_cost_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_budget_cost_manager,wfp.budget.cost.line manager,model_wfp_budget_cost_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_performance_user,wfp.performance.monitor user,model_wfp_performance_monitor,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_performance_manager,wfp.performance.monitor manager,model_wfp_performance_monitor,workforce_planning.group_wfp_manager,1,1,1,1
+access_wfp_performance_unit_user,wfp.performance.unit.line user,model_wfp_performance_unit_line,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_performance_unit_manager,wfp.performance.unit.line manager,model_wfp_performance_unit_line,workforce_planning.group_wfp_manager,1,1,1,1
+
+access_wfp_risk_user,wfp.risk.register user,model_wfp_risk_register,workforce_planning.group_wfp_user,1,1,1,0
+access_wfp_risk_manager,wfp.risk.register manager,model_wfp_risk_register,workforce_planning.group_wfp_manager,1,1,1,1

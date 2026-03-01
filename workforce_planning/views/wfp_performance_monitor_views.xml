@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wfp_performance_monitor_form" model="ir.ui.view">
+        <field name="name">wfp.performance.monitor.form</field>
+        <field name="model">wfp.performance.monitor</field>
+        <field name="arch" type="xml">
+            <form string="Performance &amp; Productivity Monitor">
+                <header>
+                    <button name="action_submit"  string="Submit"  type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-success"
+                            groups="workforce_planning.group_wfp_manager" invisible="state != 'submitted'"/>
+                    <button name="action_draft"   string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="Report Title..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Report Details">
+                            <field name="department_id"/>
+                            <field name="period"/>
+                            <field name="report_date"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group string="Headcount">
+                            <field name="total_headcount"/>
+                            <field name="active_headcount"/>
+                            <field name="on_leave_count"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Utilization &amp; Productivity" name="utilization">
+                            <group>
+                                <group string="Workforce Output">
+                                    <field name="workforce_utilization"
+                                           decoration-danger="workforce_utilization &lt; 60"
+                                           decoration-success="workforce_utilization &gt;= 80"/>
+                                    <field name="avg_output_score"/>
+                                    <field name="efficiency_index"/>
+                                    <field name="overtime_hours_monthly"/>
+                                </group>
+                                <group string="Absenteeism">
+                                    <field name="total_working_days"/>
+                                    <field name="total_absent_days"/>
+                                    <field name="absenteeism_rate"
+                                           decoration-danger="absenteeism_rate &gt; 5"
+                                           decoration-warning="absenteeism_rate &gt; 3"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Attrition" name="attrition">
+                            <group>
+                                <group string="Attrition Metrics">
+                                    <field name="leavers_count"/>
+                                    <field name="voluntary_leavers"/>
+                                    <field name="involuntary_leavers"/>
+                                    <field name="attrition_rate"
+                                           decoration-danger="attrition_rate &gt; 15"
+                                           decoration-warning="attrition_rate &gt; 10"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Unit Breakdown" name="units">
+                            <field name="productivity_line_ids">
+                                <list editable="bottom">
+                                    <field name="unit_name"/>
+                                    <field name="department_id"/>
+                                    <field name="headcount"/>
+                                    <field name="utilization_pct"
+                                           decoration-danger="utilization_pct &lt; 60"
+                                           decoration-success="utilization_pct &gt;= 80"/>
+                                    <field name="output_score"/>
+                                    <field name="absenteeism_pct"
+                                           decoration-danger="absenteeism_pct &gt; 5"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Observations &amp; Actions" name="observations">
+                            <group string="Key Highlights / Achievements">
+                                <field name="key_highlights" nolabel="1"/>
+                            </group>
+                            <group string="Areas for Improvement">
+                                <field name="improvement_areas" nolabel="1"/>
+                            </group>
+                            <group string="Recommended Actions">
+                                <field name="recommended_actions" nolabel="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_performance_monitor_list" model="ir.ui.view">
+        <field name="name">wfp.performance.monitor.list</field>
+        <field name="model">wfp.performance.monitor</field>
+        <field name="arch" type="xml">
+            <list string="Performance Reports" decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department_id"/>
+                <field name="period"/>
+                <field name="total_headcount"/>
+                <field name="workforce_utilization"
+                       decoration-danger="workforce_utilization &lt; 60"
+                       decoration-success="workforce_utilization &gt;= 80"/>
+                <field name="absenteeism_rate"
+                       decoration-danger="absenteeism_rate &gt; 5"/>
+                <field name="attrition_rate"
+                       decoration-danger="attrition_rate &gt; 15"/>
+                <field name="efficiency_index"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-info="state == 'submitted'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wfp_performance_graph" model="ir.ui.view">
+        <field name="name">wfp.performance.monitor.graph</field>
+        <field name="model">wfp.performance.monitor</field>
+        <field name="arch" type="xml">
+            <graph string="Performance Trends" type="bar">
+                <field name="period"/>
+                <field name="workforce_utilization" type="measure"/>
+                <field name="absenteeism_rate"      type="measure"/>
+                <field name="attrition_rate"        type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_wfp_performance_pivot" model="ir.ui.view">
+        <field name="name">wfp.performance.monitor.pivot</field>
+        <field name="model">wfp.performance.monitor</field>
+        <field name="arch" type="xml">
+            <pivot string="Performance Analytics" display_quantity="true">
+                <field name="department_id" type="row"/>
+                <field name="period"        type="col"/>
+                <field name="workforce_utilization" type="measure"/>
+                <field name="absenteeism_rate"      type="measure"/>
+                <field name="attrition_rate"        type="measure"/>
+                <field name="efficiency_index"      type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_wfp_performance_monitor" model="ir.actions.act_window">
+        <field name="name">Performance &amp; Productivity</field>
+        <field name="res_model">wfp.performance.monitor</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Performance Report</p>
+            <p>Track employee output, efficiency, workforce utilization and absenteeism rates.</p>
+        </field>
+    </record>
+
+</odoo>

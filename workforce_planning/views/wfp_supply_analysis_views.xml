@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════ SUPPLY ANALYSIS — Form ══════ -->
+    <record id="view_wfp_supply_analysis_form" model="ir.ui.view">
+        <field name="name">wfp.supply.analysis.form</field>
+        <field name="model">wfp.supply.analysis</field>
+        <field name="arch" type="xml">
+            <form string="Workforce Supply Analysis">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="btn-primary"
+                            groups="workforce_planning.group_wfp_manager"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="department_id"/>
+                            <field name="period"/>
+                            <field name="date"/>
+                            <field name="responsible_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Headcount Summary">
+                            <field name="total_headcount"/>
+                            <field name="permanent_staff"/>
+                            <field name="contract_staff"/>
+                            <field name="casual_staff"/>
+                            <field name="vacancies"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Demographics" name="demographics">
+                            <group>
+                                <group string="Age Distribution">
+                                    <field name="pct_under_30"/>
+                                    <field name="pct_30_to_40"/>
+                                    <field name="pct_40_to_50"/>
+                                    <field name="pct_over_50"/>
+                                    <field name="avg_age"/>
+                                    <field name="retirement_risk_count"/>
+                                </group>
+                                <group string="Gender Breakdown">
+                                    <field name="male_count"/>
+                                    <field name="female_count"/>
+                                    <field name="pct_male" readonly="1"/>
+                                    <field name="pct_female" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Experience &amp; Performance" name="experience">
+                            <group>
+                                <group string="Experience &amp; Qualifications">
+                                    <field name="avg_experience_years"/>
+                                    <field name="pct_degree_qualified"/>
+                                    <field name="pct_professional_cert"/>
+                                </group>
+                                <group string="Performance Distribution">
+                                    <field name="pct_high_performers"/>
+                                    <field name="pct_meets_expectation"/>
+                                    <field name="pct_below_expectation"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Skills Inventory" name="skills">
+                            <field name="skill_line_ids">
+                                <list editable="bottom">
+                                    <column_invisible>True</column_invisible>
+                                    <field name="skill_name"/>
+                                    <field name="skill_category"/>
+                                    <field name="employee_count"/>
+                                    <field name="proficiency_level"/>
+                                    <field name="demand_count"/>
+                                    <field name="gap" readonly="1"
+                                           decoration-danger="gap &gt; 0"
+                                           decoration-success="gap &lt;= 0"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Analysis Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════ SUPPLY ANALYSIS — List ══════ -->
+    <record id="view_wfp_supply_analysis_list" model="ir.ui.view">
+        <field name="name">wfp.supply.analysis.list</field>
+        <field name="model">wfp.supply.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Supply Analyses" decoration-muted="state == 'draft'"
+                  decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="period"/>
+                <field name="date"/>
+                <field name="total_headcount"/>
+                <field name="vacancies"/>
+                <field name="pct_high_performers"/>
+                <field name="retirement_risk_count"
+                       decoration-danger="retirement_risk_count &gt; 0"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════ SUPPLY ANALYSIS — Search ══════ -->
+    <record id="view_wfp_supply_analysis_search" model="ir.ui.view">
+        <field name="name">wfp.supply.analysis.search</field>
+        <field name="model">wfp.supply.analysis</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="period"/>
+                <field name="responsible_id"/>
+                <filter name="draft"     string="Draft"    domain="[('state','=','draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="approved"  string="Approved"  domain="[('state','=','approved')]"/>
+                <separator/>
+                <filter name="retirement_risk" string="Retirement Risk"
+                        domain="[('retirement_risk_count','&gt;',0)]"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_dept"   string="Department" context="{'group_by':'department_id'}"/>
+                    <filter name="group_period" string="Period"     context="{'group_by':'period'}"/>
+                    <filter name="group_state"  string="Status"     context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════ Action ══════ -->
+    <record id="action_wfp_supply_analysis" model="ir.actions.act_window">
+        <field name="name">Supply Analysis</field>
+        <field name="res_model">wfp.supply.analysis</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_wfp_supply_analysis_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Supply Analysis
+            </p>
+            <p>Assess current workforce capacity — headcount, skills, experience, age distribution and performance levels.</p>
+        </field>
+    </record>
+
+</odoo>

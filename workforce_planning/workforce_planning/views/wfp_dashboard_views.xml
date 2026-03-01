@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════
+         WORKFORCE ANALYTICS DASHBOARD
+         Uses native Odoo graph/pivot views across all models
+    ════════════════════════════════════════════════════ -->
+
+    <!-- ── Attrition Rate Trend (Graph) ── -->
+    <record id="view_wfp_dashboard_attrition_graph" model="ir.ui.view">
+        <field name="name">wfp.performance.monitor.graph.attrition</field>
+        <field name="model">wfp.performance.monitor</field>
+        <field name="arch" type="xml">
+            <graph string="Attrition Rate Trend" type="line" stacked="0">
+                <field name="period"/>
+                <field name="attrition_rate" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── Absenteeism Rate Trend (Graph) ── -->
+    <record id="view_wfp_dashboard_absenteeism_graph" model="ir.ui.view">
+        <field name="name">wfp.performance.monitor.graph.absenteeism</field>
+        <field name="model">wfp.performance.monitor</field>
+        <field name="arch" type="xml">
+            <graph string="Absenteeism Rate by Department" type="bar">
+                <field name="department_id"/>
+                <field name="absenteeism_rate" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── Budget Utilisation Pivot ── -->
+    <record id="view_wfp_dashboard_budget_pivot" model="ir.ui.view">
+        <field name="name">wfp.budget.plan.pivot.dashboard</field>
+        <field name="model">wfp.budget.plan</field>
+        <field name="arch" type="xml">
+            <pivot string="Budget vs Actual Spend" display_quantity="true">
+                <field name="department_id" type="row"/>
+                <field name="period"        type="col"/>
+                <field name="total_budget"  type="measure"/>
+                <field name="total_actual"  type="measure"/>
+                <field name="total_variance" type="measure"/>
+                <field name="budget_utilisation" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ── Gap Analysis Summary Pivot ── -->
+    <record id="view_wfp_dashboard_gap_pivot" model="ir.ui.view">
+        <field name="name">wfp.gap.analysis.pivot.dashboard</field>
+        <field name="model">wfp.gap.analysis</field>
+        <field name="arch" type="xml">
+            <pivot string="Workforce Gap Summary">
+                <field name="department_id"    type="row"/>
+                <field name="period"           type="col"/>
+                <field name="total_demand"     type="measure"/>
+                <field name="total_supply"     type="measure"/>
+                <field name="total_gap"        type="measure"/>
+                <field name="shortage_roles"   type="measure"/>
+                <field name="critical_risk_roles" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ── Risk Heat Map (List sorted by risk_score) ── -->
+    <record id="view_wfp_dashboard_risk_list" model="ir.ui.view">
+        <field name="name">wfp.risk.register.list.dashboard</field>
+        <field name="model">wfp.risk.register</field>
+        <field name="arch" type="xml">
+            <list string="Top Workforce Risks" create="false" delete="false"
+                  decoration-danger="risk_level in ['critical','high']"
+                  decoration-warning="risk_level == 'medium'">
+                <field name="risk_title"/>
+                <field name="risk_type"/>
+                <field name="department_id"/>
+                <field name="risk_level" widget="badge"
+                       decoration-danger="risk_level in ['critical','high']"
+                       decoration-warning="risk_level == 'medium'"
+                       decoration-success="risk_level == 'low'"/>
+                <field name="employees_at_risk"/>
+                <field name="probability_pct"/>
+                <field name="estimated_impact" widget="monetary"/>
+                <field name="risk_score"       widget="monetary"/>
+                <field name="mitigation_status" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Succession Risk Summary Graph ── -->
+    <record id="view_wfp_dashboard_succession_graph" model="ir.ui.view">
+        <field name="name">wfp.succession.plan.graph.dashboard</field>
+        <field name="model">wfp.succession.plan</field>
+        <field name="arch" type="xml">
+            <graph string="Succession Risk by Department" type="bar">
+                <field name="department_id"/>
+                <field name="succession_risk"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── Demand vs Supply Graph ── -->
+    <record id="view_wfp_dashboard_demand_graph" model="ir.ui.view">
+        <field name="name">wfp.demand.forecast.graph.dashboard</field>
+        <field name="model">wfp.demand.forecast</field>
+        <field name="arch" type="xml">
+            <graph string="Demand vs Current Headcount" type="bar">
+                <field name="department_id"/>
+                <field name="current_headcount"   type="measure"/>
+                <field name="projected_headcount" type="measure"/>
+                <field name="net_demand"          type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ════ ACTIONS for Dashboard Views ════ -->
+    <record id="action_wfp_analytics_attrition" model="ir.actions.act_window">
+        <field name="name">Attrition &amp; Absenteeism Trends</field>
+        <field name="res_model">wfp.performance.monitor</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="view_id" ref="view_wfp_performance_graph"/>
+    </record>
+
+    <record id="action_wfp_analytics_budget" model="ir.actions.act_window">
+        <field name="name">Budget vs Actual Analytics</field>
+        <field name="res_model">wfp.budget.plan</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_wfp_dashboard_budget_pivot"/>
+    </record>
+
+    <record id="action_wfp_analytics_gap" model="ir.actions.act_window">
+        <field name="name">Gap Analysis Summary</field>
+        <field name="res_model">wfp.gap.analysis</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_wfp_dashboard_gap_pivot"/>
+    </record>
+
+    <record id="action_wfp_analytics_risk" model="ir.actions.act_window">
+        <field name="name">Workforce Risk Dashboard</field>
+        <field name="res_model">wfp.risk.register</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_open': 1, 'search_default_group_level': 1}</field>
+    </record>
+
+    <record id="action_wfp_analytics_succession" model="ir.actions.act_window">
+        <field name="name">Succession Risk Overview</field>
+        <field name="res_model">wfp.succession.plan</field>
+        <field name="view_mode">graph,list,form</field>
+        <field name="view_id" ref="view_wfp_dashboard_succession_graph"/>
+    </record>
+
+    <record id="action_wfp_analytics_demand" model="ir.actions.act_window">
+        <field name="name">Demand vs Supply Overview</field>
+        <field name="res_model">wfp.demand.forecast</field>
+        <field name="view_mode">graph,list,form</field>
+        <field name="view_id" ref="view_wfp_dashboard_demand_graph"/>
+    </record>
+
+</odoo>

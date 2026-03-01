@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_wfp_supply_analysis" model="ir.sequence">
+            <field name="name">Workforce Supply Analysis</field>
+            <field name="code">wfp.supply.analysis</field>
+            <field name="prefix">WFP/SA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_demand_forecast" model="ir.sequence">
+            <field name="name">Workforce Demand Forecast</field>
+            <field name="code">wfp.demand.forecast</field>
+            <field name="prefix">WFP/DF/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_gap_analysis" model="ir.sequence">
+            <field name="name">Workforce Gap Analysis</field>
+            <field name="code">wfp.gap.analysis</field>
+            <field name="prefix">WFP/GA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_recruitment_plan" model="ir.sequence">
+            <field name="name">Workforce Recruitment Plan</field>
+            <field name="code">wfp.recruitment.plan</field>
+            <field name="prefix">WFP/RP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_training_plan" model="ir.sequence">
+            <field name="name">Workforce Training Plan</field>
+            <field name="code">wfp.training.plan</field>
+            <field name="prefix">WFP/TP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_succession_plan" model="ir.sequence">
+            <field name="name">Workforce Succession Plan</field>
+            <field name="code">wfp.succession.plan</field>
+            <field name="prefix">WFP/SP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_budget_plan" model="ir.sequence">
+            <field name="name">Workforce Budget Plan</field>
+            <field name="code">wfp.budget.plan</field>
+            <field name="prefix">WFP/BP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_performance_monitor" model="ir.sequence">
+            <field name="name">Workforce Performance Monitor</field>
+            <field name="code">wfp.performance.monitor</field>
+            <field name="prefix">WFP/PM/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_wfp_risk_register" model="ir.sequence">
+            <field name="name">Workforce Risk Register</field>
+            <field name="code">wfp.risk.register</field>
+            <field name="prefix">WFP/RR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

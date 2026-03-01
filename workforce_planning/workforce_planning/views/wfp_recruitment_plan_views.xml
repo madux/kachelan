@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wfp_recruitment_plan_form" model="ir.ui.view">
+        <field name="name">wfp.recruitment.plan.form</field>
+        <field name="model">wfp.recruitment.plan</field>
+        <field name="arch" type="xml">
+            <form string="Recruitment &amp; Talent Acquisition Plan">
+                <header>
+                    <button name="action_submit"   string="Submit for Approval" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve"  string="Approve"              type="object" class="btn-success" groups="workforce_planning.group_wfp_manager" invisible="state != 'submitted'"/>
+                    <button name="action_progress" string="Mark In Progress"     type="object" invisible="state != 'approved'"/>
+                    <button name="action_complete" string="Mark Completed"       type="object" invisible="state != 'in_progress'"/>
+                    <button name="action_cancel"   string="Cancel"               type="object" invisible="state in ['completed','cancelled']"/>
+                    <button name="action_draft"    string="Reset to Draft"       type="object" invisible="state not in ['submitted','cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="Plan Title..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Plan Details">
+                            <field name="department_id"/>
+                            <field name="period"/>
+                            <field name="hiring_strategy"/>
+                            <field name="total_positions"/>
+                            <field name="date_required"/>
+                            <field name="responsible_id"/>
+                            <field name="gap_analysis_id"/>
+                        </group>
+                        <group string="Budget">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cost_per_hire"  widget="monetary"/>
+                            <field name="total_budget"   widget="monetary"/>
+                            <field name="actual_spend"   widget="monetary"/>
+                            <field name="budget_utilisation" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Positions" name="positions">
+                            <field name="position_line_ids">
+                                <list editable="bottom">
+                                    <field name="job_title"/>
+                                    <field name="job_id"/>
+                                    <field name="department_id"/>
+                                    <field name="count_required"/>
+                                    <field name="priority" widget="badge"
+                                           decoration-danger="priority == 'critical'"
+                                           decoration-warning="priority == 'high'"/>
+                                    <field name="strategy"/>
+                                    <field name="target_date"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'filled'"
+                                           decoration-info="status == 'shortlisted'"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Selection &amp; Sourcing" name="strategy">
+                            <group string="Selection Criteria">
+                                <field name="selection_criteria" nolabel="1"/>
+                            </group>
+                            <group string="Sourcing Strategy &amp; Channels">
+                                <field name="sourcing_strategy" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_recruitment_plan_list" model="ir.ui.view">
+        <field name="name">wfp.recruitment.plan.list</field>
+        <field name="model">wfp.recruitment.plan</field>
+        <field name="arch" type="xml">
+            <list string="Recruitment Plans" decoration-success="state == 'completed'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department_id"/>
+                <field name="period"/>
+                <field name="hiring_strategy"/>
+                <field name="total_positions"/>
+                <field name="date_required"/>
+                <field name="total_budget" widget="monetary" optional="show"/>
+                <field name="budget_utilisation" widget="progressbar" optional="show"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state in ['draft','submitted']"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'completed'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wfp_recruitment_kanban" model="ir.ui.view">
+        <field name="name">wfp.recruitment.plan.kanban</field>
+        <field name="model">wfp.recruitment.plan</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department_id"/>
+                <field name="total_positions"/>
+                <field name="state"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="title"/></strong>
+                            <div class="text-muted"><field name="department_id"/> · <field name="period"/></div>
+                            <div class="mt-2">
+                                <span class="badge bg-primary"><field name="total_positions"/> positions</span>
+                                <field name="state" widget="badge"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_wfp_recruitment_plan" model="ir.actions.act_window">
+        <field name="name">Recruitment Plans</field>
+        <field name="res_model">wfp.recruitment.plan</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Recruitment Plan</p>
+            <p>Plan how to fill identified workforce gaps — hiring strategy, internal promotions, graduate recruitment and contract staff.</p>
+        </field>
+    </record>
+
+</odoo>

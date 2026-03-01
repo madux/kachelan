@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_wfp_gap_analysis" model="ir.actions.report">
+        <field name="name">Gap Analysis Report</field>
+        <field name="model">wfp.gap.analysis</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workforce_planning.report_wfp_gap_analysis_doc</field>
+        <field name="report_file">workforce_planning.report_wfp_gap_analysis_doc</field>
+        <field name="print_report_name">'Gap Analysis - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_wfp_gap_analysis"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_wfp_risk_register" model="ir.actions.report">
+        <field name="name">Risk Register Report</field>
+        <field name="model">wfp.risk.register</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workforce_planning.report_wfp_risk_register_doc</field>
+        <field name="report_file">workforce_planning.report_wfp_risk_register_doc</field>
+        <field name="print_report_name">'Risk Report - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_wfp_risk_register"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_wfp_budget_plan" model="ir.actions.report">
+        <field name="name">Budget Plan Report</field>
+        <field name="model">wfp.budget.plan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workforce_planning.report_wfp_budget_plan_doc</field>
+        <field name="report_file">workforce_planning.report_wfp_budget_plan_doc</field>
+        <field name="print_report_name">'Budget Plan - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_wfp_budget_plan"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_wfp_succession_plan" model="ir.actions.report">
+        <field name="name">Succession Plan Report</field>
+        <field name="model">wfp.succession.plan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workforce_planning.report_wfp_succession_plan_doc</field>
+        <field name="report_file">workforce_planning.report_wfp_succession_plan_doc</field>
+        <field name="print_report_name">'Succession Plan - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_wfp_succession_plan"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

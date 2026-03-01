@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════
+         WORKFORCE PLANNING — Menu Structure
+         Root → Planning → Analytics → Risk → Configuration
+    ════════════════════════════════════════════════════════ -->
+
+    <!-- ── Root Application Menu ── -->
+    <menuitem id="menu_wfp_root"
+              name="Workforce Planning"
+              web_icon="workforce_planning,static/description/icon.png"
+              sequence="85"
+              groups="workforce_planning.group_wfp_user"/>
+
+    <!-- ════════════════ PLANNING ════════════════ -->
+    <menuitem id="menu_wfp_planning"
+              name="Planning"
+              parent="menu_wfp_root"
+              sequence="10"
+              groups="workforce_planning.group_wfp_user"/>
+
+    <menuitem id="menu_wfp_supply_analysis"
+              name="Supply Analysis"
+              parent="menu_wfp_planning"
+              action="action_wfp_supply_analysis"
+              sequence="10"/>
+
+    <menuitem id="menu_wfp_demand_forecast"
+              name="Demand Forecasting"
+              parent="menu_wfp_planning"
+              action="action_wfp_demand_forecast"
+              sequence="20"/>
+
+    <menuitem id="menu_wfp_gap_analysis"
+              name="Gap Analysis"
+              parent="menu_wfp_planning"
+              action="action_wfp_gap_analysis"
+              sequence="30"/>
+
+    <menuitem id="menu_wfp_recruitment_plan"
+              name="Recruitment Plans"
+              parent="menu_wfp_planning"
+              action="action_wfp_recruitment_plan"
+              sequence="40"/>
+
+    <menuitem id="menu_wfp_training_plan"
+              name="Training &amp; Development"
+              parent="menu_wfp_planning"
+              action="action_wfp_training_plan"
+              sequence="50"/>
+
+    <menuitem id="menu_wfp_succession_plan"
+              name="Succession Planning"
+              parent="menu_wfp_planning"
+              action="action_wfp_succession_plan"
+              sequence="60"/>
+
+    <!-- ════════════════ BUDGETING ════════════════ -->
+    <menuitem id="menu_wfp_budgeting"
+              name="Budgeting"
+              parent="menu_wfp_root"
+              sequence="20"
+              groups="workforce_planning.group_wfp_user"/>
+
+    <menuitem id="menu_wfp_budget_plan"
+              name="Workforce Budget Plans"
+              parent="menu_wfp_budgeting"
+              action="action_wfp_budget_plan"
+              sequence="10"/>
+
+    <menuitem id="menu_wfp_budget_analytics"
+              name="Budget vs Actual Analytics"
+              parent="menu_wfp_budgeting"
+              action="action_wfp_analytics_budget"
+              sequence="20"
+              groups="workforce_planning.group_wfp_manager"/>
+
+    <!-- ════════════════ MONITORING ════════════════ -->
+    <menuitem id="menu_wfp_monitoring"
+              name="Monitoring"
+              parent="menu_wfp_root"
+              sequence="30"
+              groups="workforce_planning.group_wfp_user"/>
+
+    <menuitem id="menu_wfp_performance_monitor"
+              name="Performance &amp; Productivity"
+              parent="menu_wfp_monitoring"
+              action="action_wfp_performance_monitor"
+              sequence="10"/>
+
+    <menuitem id="menu_wfp_risk_register"
+              name="Risk Register"
+              parent="menu_wfp_monitoring"
+              action="action_wfp_risk_register"
+              sequence="20"/>
+
+    <!-- ════════════════ ANALYTICS ════════════════ -->
+    <menuitem id="menu_wfp_analytics"
+              name="Analytics &amp; Reporting"
+              parent="menu_wfp_root"
+              sequence="40"
+              groups="workforce_planning.group_wfp_manager"/>
+
+    <menuitem id="menu_wfp_analytics_performance"
+              name="Attrition &amp; Absenteeism"
+              parent="menu_wfp_analytics"
+              action="action_wfp_analytics_attrition"
+              sequence="10"/>
+
+    <menuitem id="menu_wfp_analytics_demand_supply"
+              name="Demand vs Supply"
+              parent="menu_wfp_analytics"
+              action="action_wfp_analytics_demand"
+              sequence="20"/>
+
+    <menuitem id="menu_wfp_analytics_gap"
+              name="Gap Summary"
+              parent="menu_wfp_analytics"
+              action="action_wfp_analytics_gap"
+              sequence="30"/>
+
+    <menuitem id="menu_wfp_analytics_risk_dashboard"
+              name="Risk Dashboard"
+              parent="menu_wfp_analytics"
+              action="action_wfp_analytics_risk"
+              sequence="40"/>
+
+    <menuitem id="menu_wfp_analytics_succession_risk"
+              name="Succession Risk Overview"
+              parent="menu_wfp_analytics"
+              action="action_wfp_analytics_succession"
+              sequence="50"/>
+
+    <menuitem id="menu_wfp_analytics_budget_view"
+              name="Budget Analytics"
+              parent="menu_wfp_analytics"
+              action="action_wfp_analytics_budget"
+              sequence="60"/>
+
+</odoo>

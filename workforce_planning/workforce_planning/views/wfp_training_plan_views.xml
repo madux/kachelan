@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wfp_training_plan_form" model="ir.ui.view">
+        <field name="name">wfp.training.plan.form</field>
+        <field name="model">wfp.training.plan</field>
+        <field name="arch" type="xml">
+            <form string="Training &amp; Development Plan">
+                <header>
+                    <button name="action_approve"  string="Approve"          type="object" class="btn-primary" groups="workforce_planning.group_wfp_manager" invisible="state != 'draft'"/>
+                    <button name="action_progress" string="Mark In Progress"  type="object" invisible="state != 'approved'"/>
+                    <button name="action_complete" string="Mark Completed"    type="object" invisible="state != 'in_progress'"/>
+                    <button name="action_draft"    string="Reset to Draft"    type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="program_name" placeholder="Training Program Name..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Programme Details">
+                            <field name="department_id"/>
+                            <field name="period"/>
+                            <field name="training_type"/>
+                            <field name="target_employees"/>
+                            <field name="duration_days"/>
+                            <field name="target_date"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group string="Delivery &amp; Cost">
+                            <field name="provider"/>
+                            <field name="venue"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="budget"      widget="monetary"/>
+                            <field name="actual_cost" widget="monetary"/>
+                            <field name="gap_analysis_id"/>
+                            <field name="succession_plan_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Competencies &amp; Outcomes" name="outcomes">
+                            <group string="Key Competencies to Develop">
+                                <field name="key_competencies" nolabel="1"
+                                       placeholder="List the competency gaps this training aims to close..."/>
+                            </group>
+                            <group string="Expected Outcomes &amp; KPIs">
+                                <field name="expected_outcomes" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_training_plan_list" model="ir.ui.view">
+        <field name="name">wfp.training.plan.list</field>
+        <field name="model">wfp.training.plan</field>
+        <field name="arch" type="xml">
+            <list string="Training Plans" decoration-success="state == 'completed'">
+                <field name="name"/>
+                <field name="program_name"/>
+                <field name="department_id"/>
+                <field name="training_type"/>
+                <field name="target_employees"/>
+                <field name="target_date" decoration-danger="target_date and target_date &lt; current_date"/>
+                <field name="budget" widget="monetary" optional="show"/>
+                <field name="provider" optional="show"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-info="state in ['approved','in_progress']"
+                       decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wfp_training_plan" model="ir.actions.act_window">
+        <field name="name">Training &amp; Development Plans</field>
+        <field name="res_model">wfp.training.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Training Plan</p>
+            <p>Upskill and reskill employees to meet future competency requirements, reduce hiring costs and support succession planning.</p>
+        </field>
+    </record>
+
+</odoo>

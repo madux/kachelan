@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wfp_demand_forecast_form" model="ir.ui.view">
+        <field name="name">wfp.demand.forecast.form</field>
+        <field name="model">wfp.demand.forecast</field>
+        <field name="arch" type="xml">
+            <form string="Workforce Demand Forecast">
+                <header>
+                    <button name="action_submit"  string="Submit for Approval" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="btn-success"
+                            groups="workforce_planning.group_wfp_manager"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_reject"  string="Reject"  type="object"
+                            groups="workforce_planning.group_wfp_manager"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ['submitted','rejected']"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="Forecast Title..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="department_id"/>
+                            <field name="forecast_year"/>
+                            <field name="responsible_id"/>
+                            <field name="approver_id" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Headcount">
+                            <field name="current_headcount"/>
+                            <field name="projected_headcount"/>
+                            <field name="net_demand" readonly="1"
+                                   decoration-danger="net_demand &gt; 0"
+                                   decoration-success="net_demand &lt;= 0"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="budget_projection" widget="monetary"/>
+                            <field name="budget_approved"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Business Drivers" name="drivers">
+                            <field name="driver_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="driver_type"/>
+                                    <field name="description"/>
+                                    <field name="headcount_impact"
+                                           decoration-danger="headcount_impact &gt; 0"
+                                           decoration-success="headcount_impact &lt; 0"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Required Positions" name="positions">
+                            <field name="position_line_ids">
+                                <list editable="bottom">
+                                    <field name="job_title"/>
+                                    <field name="job_id"/>
+                                    <field name="department_id"/>
+                                    <field name="count_required"/>
+                                    <field name="priority" widget="badge"
+                                           decoration-danger="priority == 'critical'"
+                                           decoration-warning="priority == 'high'"
+                                           decoration-info="priority == 'medium'"/>
+                                    <field name="required_by_date"/>
+                                    <field name="key_competencies"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Technology &amp; Projects" name="context">
+                            <group>
+                                <field name="key_projects" nolabel="1"
+                                       placeholder="List the strategic projects and programmes driving this workforce demand..."/>
+                            </group>
+                            <group>
+                                <field name="technology_change_factor" nolabel="1"
+                                       placeholder="Describe automation, AI adoption or system changes affecting staffing..."/>
+                            </group>
+                        </page>
+
+                        <page string="Rationale" name="rationale">
+                            <field name="rationale" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wfp_demand_forecast_list" model="ir.ui.view">
+        <field name="name">wfp.demand.forecast.list</field>
+        <field name="model">wfp.demand.forecast</field>
+        <field name="arch" type="xml">
+            <list string="Demand Forecasts" decoration-success="state == 'approved'"
+                  decoration-muted="state == 'rejected'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department_id"/>
+                <field name="forecast_year"/>
+                <field name="current_headcount"/>
+                <field name="projected_headcount"/>
+                <field name="net_demand" decoration-danger="net_demand &gt; 0"/>
+                <field name="budget_projection" widget="monetary"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-info="state == 'submitted'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wfp_demand_forecast_search" model="ir.ui.view">
+        <field name="name">wfp.demand.forecast.search</field>
+        <field name="model">wfp.demand.forecast</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="department_id"/>
+                <field name="forecast_year"/>
+                <filter name="draft"     string="Draft"    domain="[('state','=','draft')]"/>
+                <filter name="submitted" string="Submitted" domain="[('state','=','submitted')]"/>
+                <filter name="approved"  string="Approved"  domain="[('state','=','approved')]"/>
+                <filter name="shortage"  string="Shortage"  domain="[('net_demand','&gt;',0)]"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_dept"   string="Department" context="{'group_by':'department_id'}"/>
+                    <filter name="group_year"   string="Year"       context="{'group_by':'forecast_year'}"/>
+                    <filter name="group_state"  string="Status"     context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_wfp_demand_forecast" model="ir.actions.act_window">
+        <field name="name">Demand Forecasting</field>
+        <field name="res_model">wfp.demand.forecast</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_wfp_demand_forecast_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Demand Forecast</p>
+            <p>Predict future workforce needs based on business growth, budget, projects and technology changes.</p>
+        </field>
+    </record>
+
+</odoo>
