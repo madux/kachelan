@@ -79,7 +79,6 @@
                         <page string="Skills Inventory" name="skills">
                             <field name="skill_line_ids">
                                 <list editable="bottom">
-                                    <column_invisible>True</column_invisible>
                                     <field name="skill_name"/>
                                     <field name="skill_category"/>
                                     <field name="employee_count"/>
@@ -144,7 +143,7 @@
                 <separator/>
                 <filter name="retirement_risk" string="Retirement Risk"
                         domain="[('retirement_risk_count','&gt;',0)]"/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter name="group_dept"   string="Department" context="{'group_by':'department_id'}"/>
                     <filter name="group_period" string="Period"     context="{'group_by':'period'}"/>
                     <filter name="group_state"  string="Status"     context="{'group_by':'state'}"/>

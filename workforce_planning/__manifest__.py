@@ -26,7 +26,7 @@ A comprehensive strategic workforce planning solution covering:
     'depends': [
         'base',
         'hr',
-        'hr_contract',
+        # 'hr_contract',
         'mail',
         'web',
     ],

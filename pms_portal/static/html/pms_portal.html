@@ -30,7 +30,8 @@
     <div class="nav-item" data-page="appraisals"><i class="fas fa-clipboard-list"></i> My Appraisals</div>
     <div class="nav-item" data-page="pending-approvals" id="nav-pending"><i class="fas fa-tasks"></i> Pending Actions</div>
     <div class="nav-item" data-page="reporting"><i class="fas fa-chart-bar"></i> Reporting</div>
-    <div class="nav-item" data-page="workforce"><i class="fas fa-users"></i> Workforce Planning</div>
+    <!-- <div class="nav-item d-none" data-page="workforce" ><i class="fas fa-users"></i> Workforce Planning</div> -->
+    <div class="nav-item" data-page="workforce2" id="workforce2"><i class="fas fa-users"></i> Workforce Planning</div>
   </nav>
   <div class="sb-footer">
     <div class="sb-username" id="sb-username">Loading…</div>
@@ -94,6 +95,7 @@
       <div class="card" id="sec-goal-settings" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-bullseye" style="color:var(--primary);margin-right:6px"></i>Goal Settings</h3>
+            <!-- <input id="goal_saved" name="goal_saved" value="false"> -->
             <div class="card-sub">Define KRAs, weightage and targets</div></div>
         </div>
         <div class="notice"><i class="fas fa-info-circle"></i>
@@ -117,6 +119,7 @@
       <div class="card" id="sec-hyr" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-calendar-alt" style="color:var(--info);margin-right:6px"></i>Mid Year KRA / Achievement(s)</h3>
+            <!-- <input id="mid_year_saved" name="mid_year_saved" value="false"> -->
             <div class="card-sub">Mid Year Review — revise targets and provide progress ratings</div></div>
         </div>
         <div class="notice warn"><i class="fas fa-exclamation-triangle"></i>
@@ -143,6 +146,7 @@
       <div class="card" id="sec-kra" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-star" style="color:var(--warning);margin-right:6px"></i>Section A — KRA / Achievement(s)</h3>
+            <!-- <input id="kra_saved" name="kra_saved" value="false"> -->
             <div class="card-sub">Rating scale 1 (Lowest) to 4 (Highest). Min 5 lines, Max 7 lines.</div></div>
         </div>
         <div class="notice red"><i class="fas fa-exclamation-circle"></i>
@@ -162,6 +166,7 @@
         <div class="card-header">
           <div><h3><i class="fas fa-cogs" style="color:var(--accent);margin-right:6px"></i>Functional Competency Sections</h3>
             <div class="card-sub">Rating scale 1 (Lowest) to 5 (Highest)</div></div>
+            <!-- <input id="fc_saved" name="fc_saved" value="false"> -->
         </div>
         <div class="notice warn"><i class="fas fa-info-circle"></i>Rating scale is 1 (Lowest rate) to 5 (Highest) scale.</div>
         <div class="tw">
@@ -178,6 +183,7 @@
       <div class="card" id="sec-lc" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-users-cog" style="color:var(--primary);margin-right:6px"></i>Leadership Competency Sections</h3>
+            <!-- <input id="leader_saved" name="leader_saved" value="false"> -->
             <div class="card-sub">Rating scale 1 (Lowest) to 5 (Highest)</div></div>
         </div>
         <div class="notice warn"><i class="fas fa-info-circle"></i>Rating scale is 1 (Lowest rate) to 5 (Highest) scale.</div>
@@ -195,6 +201,7 @@
       <div class="card" id="sec-training" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-graduation-cap" style="color:var(--info);margin-right:6px"></i>Training Need Identification</h3>
+            <!-- <input id="training_saved" name="training_saved" value="false"> -->
             <div class="card-sub">To be filled by the current appraiser</div></div>
         </div>
         <div class="notice"><i class="fas fa-info-circle"></i>
@@ -217,6 +224,7 @@
       <div class="card" id="sec-current-assess" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-clipboard-check" style="color:var(--primary);margin-right:6px"></i>Overall Current Assessment</h3>
+            <!-- <input id="current_saved" name="current_saved" value="false"> -->
             <div class="card-sub">Use the scale below for rating</div></div>
         </div>
         <table class="assess-scale">
@@ -247,6 +255,7 @@
       <div class="card" id="sec-potential-assess" style="display:none">
         <div class="card-header">
           <div><h3><i class="fas fa-rocket" style="color:var(--accent);margin-right:6px"></i>Potential Assessment</h3>
+            <!-- <input id="potential_saved" name="potential_saved" value="false"> -->
             <div class="card-sub">Majorly about the future, not past performance</div></div>
         </div>
         <table class="assess-scale">

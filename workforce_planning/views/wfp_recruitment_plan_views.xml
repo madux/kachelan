@@ -112,7 +112,7 @@
                 <field name="department_id"/>
                 <field name="total_positions"/>
                 <field name="state"/>
-                <field name="color"/>
+                <!-- <field name="color"/> -->
                 <templates>
                     <t t-name="card">
                         <div class="oe_kanban_global_click">

@@ -139,7 +139,7 @@
                 <filter name="submitted" string="Submitted" domain="[('state','=','submitted')]"/>
                 <filter name="approved"  string="Approved"  domain="[('state','=','approved')]"/>
                 <filter name="shortage"  string="Shortage"  domain="[('net_demand','&gt;',0)]"/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter name="group_dept"   string="Department" context="{'group_by':'department_id'}"/>
                     <filter name="group_year"   string="Year"       context="{'group_by':'forecast_year'}"/>
                     <filter name="group_state"  string="Status"     context="{'group_by':'state'}"/>

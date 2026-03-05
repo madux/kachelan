@@ -175,7 +175,9 @@ function openAppraisal(id){
   $('#detail-header').html('<div class="loader-wrap"><div class="loader"></div></div>');
 
   rpc(`/pms/api/appraisal/${id}`).then(r=>{
-    if(r.error){ toast(r.error,'error'); return; }
+    if(r.error){
+      toast(r.error,'error'); return; 
+    }
     App.appraisal = r;
     renderHeader(r);
     renderSections(r);
@@ -205,9 +207,15 @@ function renderHeader(r){
     </div>
     <div class="info-grid">
       <div class="info-item"><label>Employee</label><span>${esc(r.employee_name||'–')}</span></div>
+      <div class="info-item"><label>Staff ID</label><span>${esc(r.staff_id||'–')}</span></div>
       <div class="info-item"><label>Job Title</label><span>${esc(r.job_title||'–')}</span></div>
       <div class="info-item"><label>Department</label><span>${esc(r.department||'–')}</span></div>
+    </div>
+    <div class="info-grid">
       <div class="info-item"><label>Submitted</label><span>${r.submitted_date||'Not yet submitted'}</span></div>
+      <div class="info-item"><label>Manager</label><span>${esc(r.manager_id||'–')}</span></div>
+      <div class="info-item"><label>Supervisor</label><span>${esc(r.administrative_supervisor_id||'–')}</span></div>
+      <div class="info-item"><label>Reviewer</label><span>${esc(r.reviewer_id||'–')}</span></div>
     </div>
   `);
 }
@@ -278,7 +286,8 @@ function buildGoalRow(line, editable){
 }
 
 function renderGoalSettings(r){
-  const editable = r.state==='goal_setting_draft' && r.is_employee;
+  // const editable = r.state==='goal_setting_draft' && r.is_employee;
+  const editable = ['goal_setting_draft', 'draft'].includes(r.state) && r.is_employee;
   const $body = $('#goal-body').empty();
   App.lineCounter=0;
   (r.goal_lines||[]).forEach(l=>$body.append(buildGoalRow(l,editable)));
@@ -340,6 +349,10 @@ function collectGoalLines(){
 
 function validateGoalLines(lines){
   if(!lines.length){ toast('Add at least one Goal Setting line.','error'); return false; }
+  // if($('#goal_saved').val() === 'false'){ 
+  //   toast('Please click on save goal setting button ','error'); return false; 
+  // }
+
   for(const l of lines){
     if(!l.name){ toast('KRA description is required for all rows.','error'); return false; }
     if(l.weightage<=0){ toast('Weightage must be greater than 0.','error'); return false; }
@@ -627,26 +640,83 @@ function renderCurrentAssess(r){
   // We replicate the exact screenshot layout: each row is a rater
   const roleRows=[
     {label:'Administrative Appraiser', field:'administrative_supervisor_rating', isRole:r.is_aa, editState:'admin_rating'},
-    {label:'Functional Appraiser',     field:'functional_supervisor_rating',     isRole:r.is_fa, editState:'functional_rating'},
-    {label:'Functional Reviewer',      field:'reviewer_rating',                  isRole:r.is_reviewer, editState:'reviewer_rating'},
+    {label:'Functional Appraiser',field:'functional_supervisor_rating', isRole:r.is_fa, editState:'functional_rating'},
+    {label:'Functional Reviewer',      field:'reviewer_rating',isRole:r.is_reviewer, editState:'reviewer_rating'},
   ];
 
   // Get existing assessment values from first line (or defaults)
-  const assessLine = (r.current_assessment||[])[0];
-  const aType = assessLine?assessLine.assessment_type:'none';
+  // const assessLine = (r.current_assessment||[])//[0];
+  // const aType = assessLine ? assessLine.assessment_type:'none';
 
-  roleRows.forEach(role=>{
-    const rowEditable = role.isRole && st===role.editState;
-    const selId=`ca-${role.field}`;
+  // roleRows.forEach(role=>{
+  //   const rowEditable = role.isRole && st===role.editState;
+  //   const selId=`ca-${role.field}`;
+  //   $body.append(`
+  //     <tr data-role="${role.field}">
+  //       <td style="font-weight:500">${role.label}</td>
+  //       <td>${rowEditable
+  //         ?`<select class="curr-assess-sel" id="${selId}">${optHtml(CURRENT_ASSESS_OPTIONS,aType)}</select>`
+  //         :`<span>${aType==='none'?'–':aType}</span>`
+  //       }</td>
+  //     </tr>`);
+  // });
+//   (r.current_assessment || []).forEach(function (ca) {
+
+//     const roleEditable =
+//         (r.is_aa && st === 'admin_rating') ||
+//         (r.is_fa && st === 'functional_rating') ||
+//         (r.is_reviewer && st === 'reviewer_rating');
+
+//     const selId = `ca-${ca.id}`;
+//     const aType = ca.assessment_type || 'none';
+
+//     $body.append(`
+//         <tr data-id="${ca.id}">
+//             <td style="font-weight:500">${ca.name}</td>
+//             <td>
+//                 ${roleEditable
+//                     ? `<select class="curr-assess-sel" id="${selId}" data-id="${ca.id}">
+//                         ${optHtml(CURRENT_ASSESS_OPTIONS, aType)}
+//                        </select>`
+//                     : `<span>${aType === 'none' ? '–' : aType}</span>`
+//                 }
+//             </td>
+//         </tr>
+//     `);
+
+// });
+
+(r.current_assessment || []).forEach(function (ca) {
+
+    let rowEditable = false;
+
+    if (ca.name === 'Administrative Appraiser')
+        rowEditable = r.is_aa && st === 'admin_rating';
+
+    if (ca.name === 'Functional Appraiser')
+        rowEditable = r.is_fa && st === 'functional_rating';
+
+    if (ca.name === 'Functional Reviewer')
+        rowEditable = r.is_reviewer && st === 'reviewer_rating';
+
+    const selId = `ca-${ca.id}`;
+    const aType = ca.assessment_type || 'none';
+
     $body.append(`
-      <tr data-role="${role.field}">
-        <td style="font-weight:500">${role.label}</td>
-        <td>${rowEditable
-          ?`<select class="curr-assess-sel" id="${selId}">${optHtml(CURRENT_ASSESS_OPTIONS,aType)}</select>`
-          :`<span>${aType==='none'?'–':aType}</span>`
-        }</td>
-      </tr>`);
-  });
+        <tr data-id="${ca.id}">
+            <td style="font-weight:500">${ca.name}</td>
+            <td>
+                ${rowEditable
+                    ? `<select class="curr-assess-sel" id="${selId}" data-id="${ca.id}">
+                        ${optHtml(CURRENT_ASSESS_OPTIONS, aType)}
+                       </select>`
+                    : `<span>${aType === 'none' ? '–' : aType}</span>`
+                }
+            </td>
+        </tr>
+    `);
+
+});
 
   if(canEdit) initSelect2('#curr-assess-body .curr-assess-sel');
 
@@ -668,21 +738,37 @@ function renderPotentialAssess(r){
     {label:'Administrative Appraiser', field:'administrative_supervisor_rating', isRole:r.is_aa, editState:'admin_rating'},
     {label:'Functional Appraiser',     field:'functional_supervisor_rating',     isRole:r.is_fa, editState:'functional_rating'},
     {label:'Functional Reviewer',      field:'reviewer_rating',                  isRole:r.is_reviewer, editState:'reviewer_rating'},
-  ];
-  const potLine = (r.potential_assessment||[])[0];
-  const pType = potLine?potLine.assessment_type:'none';
+  ]; 
 
-  roleRows.forEach(role=>{
-    const rowEditable = role.isRole && st===role.editState;
-    const selId=`pa-${role.field}`;
-    $body.append(`
-      <tr data-role="${role.field}">
-        <td style="font-weight:500">${role.label}</td>
-        <td>${rowEditable
-          ?`<select class="pot-assess-sel" id="${selId}">${optHtml(POTENTIAL_ASSESS_OPTIONS,pType)}</select>`
-          :`<span>${pType==='none'?'–':pType}</span>`
-        }</td>
-      </tr>`);
+  (r.potential_assessment || []).forEach(function (pa) {
+
+      let rowEditable = false;
+
+      if (pa.name === 'Administrative Appraiser')
+          rowEditable = r.is_aa && st === 'admin_rating';
+
+      if (pa.name === 'Functional Appraiser')
+          rowEditable = r.is_fa && st === 'functional_rating';
+
+      if (pa.name === 'Functional Reviewer')
+          rowEditable = r.is_reviewer && st === 'reviewer_rating';
+
+      const selId = `pa-${pa.id}`;
+      const pType = pa.assessment_type || 'none';
+      $body.append(`
+          <tr data-id="${pa.id}">
+              <td style="font-weight:500">${pa.name}</td>
+              <td>
+                  ${rowEditable
+                      ? `<select class="pot-assess-sel" id="${selId}" data-id="${pa.id}">
+                          ${optHtml(POTENTIAL_ASSESS_OPTIONS, pType)}
+                        </select>`
+                      : `<span>${pType === 'none' ? '–' : pType}</span>`
+                  }
+              </td>
+          </tr>
+      `);
+
   });
 
   if(canEdit) initSelect2('#pot-assess-body .pot-assess-sel');
@@ -717,6 +803,7 @@ function loadPendingApprovals(){
           ${it.action_type==='approve_gs'?`
             <button class="btn btn-success btn-sm pending-approve-gs" data-id="${it.id}"><i class="fas fa-check"></i> Approve</button>
             <button class="btn btn-warning btn-sm pending-return-gs" data-id="${it.id}" style="margin-top:4px"><i class="fas fa-undo"></i> Return</button>
+            <button class="btn btn-primary btn-sm open-appraisal mb-2" data-id="${it.id}"><i class="fas fa-eye"></i> Open</button>
           `:`<button class="btn btn-primary btn-sm open-appraisal" data-id="${it.id}"><i class="fas fa-eye"></i> Open</button>`}
         </td>
       </tr>`).join('');
@@ -1302,6 +1389,8 @@ function loadWfpData(){
 // ── Load KPI overview data (from performance records + server) ──
 function renderWfpOverview(){
   const ov = WFP.overview || {};
+  console.log(ov)
+  console.log('the total wfp component ==>', WFP)
   // KPI Cards
   $('#kpi-headcount').text(ov.total_headcount||'–');
   $('#kpi-headcount-d').text(ov.headcount_note||'').removeClass('up down neu').addClass(ov.headcount_trend||'neu');
@@ -1511,6 +1600,10 @@ $(function(){
     if(page==='reporting') initReportingPage();
     if(page==='workforce') initWorkforcePage();
   });
+  // --- WORKFORCE PLANNING MENU --
+  $('#workforce2').on('click', function () {
+      window.location.href = '/wfp-portal'
+  });
 
   // ── Refresh ──
   $('#refresh-btn').on('click',function(){
@@ -1546,6 +1639,7 @@ $(function(){
   // Save goals
   $(document).on('click','#save-goals-btn',function(){
     const lines=collectGoalLines();
+    $('#goal_saved').val('true');
     if(!validateGoalLines(lines)) return;
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Saving…');
     rpc('/pms/api/save-goals',{appraisal_id:App.currentId,lines}).then(r=>{
@@ -1559,7 +1653,8 @@ $(function(){
     if(!validateGoalLines(lines)) return;
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Submitting…');
     rpc('/pms/api/save-goals',{appraisal_id:App.currentId,lines}).then(r=>{
-      if(r.error){ toast(r.error,'error'); return $.Deferred().reject(); }
+      if(r.error){ 
+        toast(r.error,'error'); return $.Deferred().reject(); }
       return rpc('/pms/api/submit-goal-setting',{appraisal_id:App.currentId});
     }).then(r=>{
       if(!r) return;
@@ -1614,13 +1709,18 @@ $(function(){
   $(document).on('click','#submit-hyr-mgr-btn',function(){
     if(!confirm('Submit Mid Year Review and move to Full Year Review?')) return;
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Submitting…');
+    let lines=collectHyrLines();
+    rpc('/pms/api/save-hyr-lines',{appraisal_id:App.currentId,lines}).then(r=>{
+      if(r.error){ 
+        toast(r.error,'error'); return $.Deferred().reject(); 
+      }
+    })
     rpc('/pms/api/submit-hyr-manager',{appraisal_id:App.currentId}).then(r=>{
       r.error?toast(r.error,'error'):(toast(r.message,'success'),openAppraisal(App.currentId));
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-check-double"></i> Submit Mid Year Review'));
   });
 
-  // ── FYR Self Rating ──
-  $(document).on('click','#save-kra-self',function(){
+  let saveSelfRating = function(){
     const lines=[];
     $('#kra-body tr').each(function(){
       const $r=$(this); const lid=$r.data('lid'); if(!lid) return;
@@ -1630,15 +1730,163 @@ $(function(){
     rpc('/pms/api/save-kra-self-rating',{appraisal_id:App.currentId,lines}).then(r=>{
       r.error?toast(r.error,'error'):toast(r.message,'success');
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-save"></i> Save Self Rating'));
+  }
+  // ── FYR Self Rating ──
+  $(document).on('click','#save-kra-self',function(){
+    saveSelfRating();
   });
 
   $(document).on('click','#submit-fyr-btn',function(){
     if(!confirm('Submit your Full Year self-rating?')) return;
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Submitting…');
+    saveSelfRating();
     rpc('/pms/api/submit-fyr',{appraisal_id:App.currentId}).then(r=>{
       r.error?toast(r.error,'error'):(toast(r.message,'success'),openAppraisal(App.currentId));
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-paper-plane"></i> Submit Full Year Review'));
   });
+
+  let saveCompLinesFunction = function(buttonProps){
+      // this is just for FC, LC, POTENTIAL, CURRENT ASSET savings
+      // const sec=$(this).data('sec');
+      const r=App.appraisal;
+      const recId = App.currentId
+      const lines=[];
+
+      // saving fc lines 
+      let tbodyId = '#fc-body'
+      $(tbodyId+' tr').each(function(){
+        const $row=$(this); const lid=$row.data('lid'); if(!lid) return;
+        let line = {
+              id: parseInt(lid),
+              model: 'fc'
+          };
+
+        const aa = $row.find('.comp-aa');
+        const fa = $row.find('.comp-fa');
+        const rev = $row.find('.comp-rev');
+        if (aa.length && !aa.prop('disabled') && !aa.prop('readonly')) {
+            const val = parseInt(aa.val());
+            if (!isNaN(val)) line.administrative_supervisor_rating = val;
+        }
+
+        if (fa.length && !fa.prop('disabled') && !fa.prop('readonly')) {
+            const val = parseInt(fa.val());
+            if (!isNaN(val)) line.functional_supervisor_rating = val;
+        }
+
+        if (rev.length && !rev.prop('disabled') && !rev.prop('readonly')) {
+            const val = parseInt(rev.val());
+            if (!isNaN(val)) line.reviewer_rating = val;
+        }
+        lines.push(line);
+      });
+
+      // saving lc lines 
+      
+      let tbodyIdfc = '#lc-body';
+      $(tbodyIdfc +' tr').each(function(){
+        const $row=$(this); const lid=$row.data('lid'); if(!lid) return;
+        let line = {
+              id: parseInt(lid),
+              model: 'lc'
+          };
+        const aa = $row.find('.comp-aa');
+        const fa = $row.find('.comp-fa');
+        const rev = $row.find('.comp-rev');
+        if (aa.length && !aa.prop('disabled') && !aa.prop('readonly')) {
+            const val = parseInt(aa.val());
+            if (!isNaN(val)) line.administrative_supervisor_rating = val;
+        }
+
+        if (fa.length && !fa.prop('disabled') && !fa.prop('readonly')) {
+            const val = parseInt(fa.val());
+            if (!isNaN(val)) line.functional_supervisor_rating = val;
+        }
+
+        if (rev.length && !rev.prop('disabled') && !rev.prop('readonly')) {
+            const val = parseInt(rev.val());
+            if (!isNaN(val)) line.reviewer_rating = val;
+        }
+        lines.push(line);
+      });
+        
+      // } else if(sec==='training'){
+
+      // saving training lines 
+
+      $('#training-body tr').each(function(){
+        const $row=$(this);
+        const lid= $row.data('lid');
+        console.log(`TRAININGSSS == ?>${lid}`) 
+        // if(!lid) return;
+        lines.push(
+          {
+            id:parseInt(lid),
+            model: 'training',
+            name: $row.find('.trn-name').val(),
+            comments:$row.find('.trn-comment').val(),
+
+          });
+      }); 
+
+      // saving current assessment lines 
+
+      (r.current_assessment || []).forEach(function (assessLine) {
+
+        const $select = $(
+            `#curr-assess-body .curr-assess-sel[data-id="${assessLine.id}"]`
+        );
+
+        const aType = $select.length
+            ? $select.val()
+            : assessLine.assessment_type;
+
+        lines.push({
+            id: assessLine.id,
+            model: 'current_assessment',
+            assessment_type: aType,
+            administrative_supervisor_rating: assessLine.administrative_supervisor_rating || 0,
+            functional_supervisor_rating: assessLine.functional_supervisor_rating || 0,
+            reviewer_rating: assessLine.reviewer_rating || 0
+        });
+
+      });
+
+      // saving potential assessment lines 
+      (r.potential_assessment || []).forEach(function (potLine) {
+        const $select = $(
+            `#pot-assess-body .pot-assess-sel[data-id="${potLine.id}"]`
+        );
+
+        const pType = $select.length
+            ? $select.val()
+            : potLine.assessment_type;
+
+        lines.push({
+            id: potLine.id,
+            model: 'potential_assessment',
+            assessment_type: pType,
+            administrative_supervisor_rating: potLine.administrative_supervisor_rating || 0,
+            functional_supervisor_rating: potLine.functional_supervisor_rating || 0,
+            reviewer_rating: potLine.reviewer_rating || 0
+        });
+
+      });
+ 
+        const $b = buttonProps.prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Saving…');
+        const origHtml='<i class="fas fa-save"></i> '+$(this).text().trim().replace('Saving…','');
+      
+        rpc('/pms/api/save-ratings',{appraisal_id: App.currentId, section:false, lines}).then(res=>{
+          // res.error ? toast(res.error,'error') : toast(res.message,'success');
+          if (res.error){
+            toast(res.error,'error')
+          }else{
+            toast(res.message,'success');
+            openAppraisal(recId);
+          }
+      }).fail(
+        e=>toast(e,'error')).always(()=> $b.prop('disabled',false).html(origHtml));
+    }
 
   // ── Save ratings (AA/FA/Reviewer) via generic button ──
   $(document).on('click','.save-comp-btn',function(){
@@ -1649,45 +1897,119 @@ $(function(){
     if(sec==='kra'){
       $('#kra-body tr').each(function(){
         const $row=$(this); const lid=$row.data('lid'); if(!lid) return;
-        lines.push({id:parseInt(lid),
-          administrative_supervisor_rating:parseInt($row.find('.kra-aa').val())||0,
-          functional_supervisor_rating:parseInt($row.find('.kra-fa').val())||0,
-          reviewer_rating:parseInt($row.find('.kra-rev').val())||0});
+        let line = {
+              id: parseInt(lid),
+              model: sec
+          };
+
+        const aa = $r.find('.kra-aa');
+        const fa = $r.find('.kra-fa');
+        const rev = $r.find('.kra-rev');
+        if (aa.length && !aa.prop('disabled') && !aa.prop('readonly')) {
+              const val = parseInt(aa.val());
+              if (!isNaN(val)) line.administrative_supervisor_rating = val;
+          }
+
+          if (fa.length && !fa.prop('disabled') && !fa.prop('readonly')) {
+              const val = parseInt(fa.val());
+              if (!isNaN(val)) line.functional_supervisor_rating = val;
+          }
+
+          if (rev.length && !rev.prop('disabled') && !rev.prop('readonly')) {
+              const val = parseInt(rev.val());
+              if (!isNaN(val)) line.reviewer_rating = val;
+          }
+
+          lines.push(line);
       });
     } else if(['fc','lc'].includes(sec)){
-      const tbodyId = sec==='fc'?'#fc-body':'#lc-body';
+      const tbodyId = sec==='fc' ? '#fc-body' : '#lc-body';
       $(tbodyId+' tr').each(function(){
         const $row=$(this); const lid=$row.data('lid'); if(!lid) return;
-        lines.push({id:parseInt(lid),
-          administrative_supervisor_rating:parseInt($row.find('.comp-aa').val())||0,
-          functional_supervisor_rating:parseInt($row.find('.comp-fa').val())||0,
-          reviewer_rating:parseInt($row.find('.comp-rev').val())||0});
+        let line = {
+              id: parseInt(lid),
+              model: sec
+          };
+
+        const aa = $row.find('.comp-aa');
+        const fa = $row.find('.comp-fa');
+        const rev = $row.find('.comp-rev');
+        if (aa.length && !aa.prop('disabled') && !aa.prop('readonly')) {
+            const val = parseInt(aa.val());
+            if (!isNaN(val)) line.administrative_supervisor_rating = val;
+        }
+
+        if (fa.length && !fa.prop('disabled') && !fa.prop('readonly')) {
+            const val = parseInt(fa.val());
+            if (!isNaN(val)) line.functional_supervisor_rating = val;
+        }
+
+        if (rev.length && !rev.prop('disabled') && !rev.prop('readonly')) {
+            const val = parseInt(rev.val());
+            if (!isNaN(val)) line.reviewer_rating = val;
+        }
+        lines.push(line);
+        
+        // lines.push({
+        //   id:parseInt(lid),
+        //   model: sec,
+        //   administrative_supervisor_rating:parseInt($row.find('.comp-aa').val())||0,
+        //   functional_supervisor_rating:parseInt($row.find('.comp-fa').val())||0,
+        //   reviewer_rating:parseInt($row.find('.comp-rev').val())||0});
       });
     } else if(sec==='training'){
       $('#training-body tr').each(function(){
-        const $row=$(this); const lid=$row.data('lid'); if(!lid) return;
-        lines.push({id:parseInt(lid),name:$row.find('.trn-name').val(),comments:$row.find('.trn-comment').val()});
+        const $row=$(this);
+        const lid= $row.data('lid'); if(!lid) return;
+        lines.push(
+          {
+            id:parseInt(lid),
+            name: $row.find('.trn-name').val(),
+            comments:$row.find('.trn-comment').val(),
+            model: sec,
+          });
       });
     } else if(sec==='current_assessment'){
-      const assessLine = (r.current_assessment||[])[0];
-      if(assessLine){
-        const aType=$('#curr-assess-body .curr-assess-sel').val()||assessLine.assessment_type;
-        lines.push({id:assessLine.id,
-          assessment_type:aType,
-          administrative_supervisor_rating:assessLine.administrative_supervisor_rating||0,
-          functional_supervisor_rating:assessLine.functional_supervisor_rating||0,
-          reviewer_rating:assessLine.reviewer_rating||0});
-      }
-    } else if(sec==='potential_assessment'){
-      const potLine=(r.potential_assessment||[])[0];
-      if(potLine){
-        const pType=$('#pot-assess-body .pot-assess-sel').val()||potLine.assessment_type;
-        lines.push({id:potLine.id,
-          assessment_type:pType,
-          administrative_supervisor_rating:potLine.administrative_supervisor_rating||0,
-          functional_supervisor_rating:potLine.functional_supervisor_rating||0,
-          reviewer_rating:potLine.reviewer_rating||0});
-      }
+      (r.current_assessment || []).forEach(function (assessLine) {
+        const $select = $(
+            `#curr-assess-body .curr-assess-sel[data-id="${assessLine.id}"]`
+        );
+
+        const aType = $select.length
+            ? $select.val()
+            : assessLine.assessment_type;
+
+        lines.push({
+            id: assessLine.id,
+            model: 'current_assessment',
+            assessment_type: aType,
+            administrative_supervisor_rating: assessLine.administrative_supervisor_rating || 0,
+            functional_supervisor_rating: assessLine.functional_supervisor_rating || 0,
+            reviewer_rating: assessLine.reviewer_rating || 0
+        });
+
+      });
+
+    } else if(sec==='potential_assessment'){ 
+      (r.potential_assessment || []).forEach(function (potLine) {
+        const $select = $(
+            `#pot-assess-body .pot-assess-sel[data-id="${potLine.id}"]`
+        );
+
+        const pType = $select.length
+            ? $select.val()
+            : potLine.assessment_type;
+
+        lines.push({
+            id: potLine.id,
+            model: 'potential_assessment',
+            assessment_type: pType,
+            administrative_supervisor_rating: potLine.administrative_supervisor_rating || 0,
+            functional_supervisor_rating: potLine.functional_supervisor_rating || 0,
+            reviewer_rating: potLine.reviewer_rating || 0
+        });
+
+      });
     }
 
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Saving…');
@@ -1697,25 +2019,134 @@ $(function(){
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html(origHtml));
   });
 
+  // let saveKRAFunction = function(){
+  //     const lines=[];
+  //     $('#kra-body tr').each(function(){
+  //       const $r = $(this); 
+  //       const lid = $r.data('lid'); if(!lid) return;
+  //       lines.push({
+  //         id:parseInt(lid),
+  //         model: 'kra',
+  //         administrative_supervisor_rating:parseInt($r.find('.kra-aa').val())||0,
+  //         functional_supervisor_rating:parseInt($r.find('.kra-fa').val())||0,
+  //         reviewer_rating: parseInt($r.find('.kra-rev').val())||0});
+  //     });
+  //     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Saving…');
+  //     rpc('/pms/api/save-ratings',{appraisal_id:App.currentId,section:'kra',lines}).then(r=>{
+  //       r.error ? toast(r.error,'error') : toast(r.message,'success');
+  //     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-save"></i> Save Rating'));
+  // }
+
+  //   let saveKRAFunction = function(){
+  //     const lines = [];
+  //     $('#kra-body tr').each(function(){
+  //         const $r = $(this);
+  //         const lid = $r.data('lid');
+  //         if(!lid) return;
+  //         const aa = $r.find('.kra-aa');
+  //         const fa = $r.find('.kra-fa');
+  //         const rev = $r.find('.kra-rev');
+
+  //         let line = {
+  //             id: parseInt(lid),
+  //             model: 'kra'
+  //         };
+
+  //         if (aa.length){
+  //             line.administrative_supervisor_rating = parseInt(aa.val()) || 0;
+  //         }
+  //         if (fa.length){
+  //             line.functional_supervisor_rating = parseInt(fa.val()) || 0;
+  //         }
+  //         if (rev.length){
+  //             line.reviewer_rating = parseInt(rev.val()) || 0;
+  //         }
+  //         lines.push(line);
+
+  //     });
+
+  //     const $b=$(this)
+  //         .prop('disabled',true)
+  //         .html('<i class="fas fa-spinner fa-spin"></i> Saving…');
+  //     console.log('wetin be line ', lines)
+  //     rpc('/pms/api/save-ratings',{
+  //         appraisal_id:App.currentId,
+  //         // section:'kra',
+  //         section: false,
+  //         lines
+  //     }).then(r=>{
+  //         r.error ? toast(r.error,'error') : toast(r.message,'success');
+  //     }).fail(e=>toast(e,'error'))
+  //     .always(()=>{
+  //         $b.prop('disabled',false)
+  //           .html('<i class="fas fa-save"></i> Save Rating')
+  //     });
+
+
+  // }
+
+  let saveKRAFunction = function(){
+      const lines = [];
+      $('#kra-body tr').each(function(){
+          const $r = $(this);
+          const lid = $r.data('lid');
+          if(!lid) return;
+
+          let line = {
+              id: parseInt(lid),
+              model: 'kra'
+          };
+
+          const aa = $r.find('.kra-aa');
+          const fa = $r.find('.kra-fa');
+          const rev = $r.find('.kra-rev');
+
+          // Only include a field if the input exists AND is not disabled/readonly
+          // This prevents overwriting other roles' ratings with 0
+          if (aa.length && !aa.prop('disabled') && !aa.prop('readonly')) {
+              const val = parseInt(aa.val());
+              if (!isNaN(val)) line.administrative_supervisor_rating = val;
+          }
+
+          if (fa.length && !fa.prop('disabled') && !fa.prop('readonly')) {
+              const val = parseInt(fa.val());
+              if (!isNaN(val)) line.functional_supervisor_rating = val;
+          }
+
+          if (rev.length && !rev.prop('disabled') && !rev.prop('readonly')) {
+              const val = parseInt(rev.val());
+              if (!isNaN(val)) line.reviewer_rating = val;
+          }
+
+          lines.push(line);
+      });
+      const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Saving…');
+      console.log('wetin be line ', lines)
+      rpc('/pms/api/save-ratings',{
+          appraisal_id:App.currentId,
+          section:'kra',
+          // section: false,
+          lines
+      }).then(r=>{
+          r.error ? toast(r.error,'error') : toast(r.message,'success');
+      }).fail(e=>toast(e,'error'))
+      .always(()=>{
+          $b.prop('disabled',false)
+            .html('<i class="fas fa-save"></i> Save KRA Rating')
+      });
+
+      // ... rest of your save logic
+  };
   // ── KRA rating submit buttons ──
   $(document).on('click','#save-ratings-kra-aa,#save-ratings-kra-fa,#save-ratings-kra-rev',function(){
-    const lines=[];
-    $('#kra-body tr').each(function(){
-      const $r=$(this); const lid=$r.data('lid'); if(!lid) return;
-      lines.push({id:parseInt(lid),
-        administrative_supervisor_rating:parseInt($r.find('.kra-aa').val())||0,
-        functional_supervisor_rating:parseInt($r.find('.kra-fa').val())||0,
-        reviewer_rating:parseInt($r.find('.kra-rev').val())||0});
-    });
-    const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i> Saving…');
-    rpc('/pms/api/save-ratings',{appraisal_id:App.currentId,section:'kra',lines}).then(r=>{
-      r.error?toast(r.error,'error'):toast(r.message,'success');
-    }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-save"></i> Save Rating'));
+    saveKRAFunction();
   });
 
   $(document).on('click','#submit-aa-btn',function(){
     if(!confirm('Submit AA rating to Functional Appraiser?')) return;
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i>…');
+    saveKRAFunction();
+    saveCompLinesFunction($(this));
     rpc('/pms/api/submit-aa-rating',{appraisal_id:App.currentId}).then(r=>{
       r.error?toast(r.error,'error'):(toast(r.message,'success'),openAppraisal(App.currentId));
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-check"></i> Submit AA Rating'));
@@ -1724,16 +2155,23 @@ $(function(){
   $(document).on('click','#submit-fa-btn',function(){
     if(!confirm('Submit FA rating to Reviewer?')) return;
     const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i>…');
+    saveKRAFunction();
+    saveCompLinesFunction($(this));
     rpc('/pms/api/submit-fa-rating',{appraisal_id:App.currentId}).then(r=>{
       r.error?toast(r.error,'error'):(toast(r.message,'success'),openAppraisal(App.currentId));
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-check"></i> Submit FA Rating'));
   });
 
   $(document).on('click','#submit-rev-btn',function(){
+    
     if(!confirm('Submit Reviewer rating to HR?')) return;
-    const $b=$(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i>…');
-    rpc('/pms/api/submit-reviewer-rating',{appraisal_id:App.currentId}).then(r=>{
-      r.error?toast(r.error,'error'):(toast(r.message,'success'),openAppraisal(App.currentId));
+    const $b = $(this).prop('disabled',true).html('<i class="fas fa-spinner fa-spin"></i>…');
+    saveKRAFunction()
+    saveCompLinesFunction($(this));
+    rpc('/pms/api/submit-reviewer-rating',{
+      appraisal_id:App.currentId
+    }).then(r=>{
+      r.error ? toast(r.error,'error') : (toast(r.message,'success'), openAppraisal(App.currentId));
     }).fail(e=>toast(e,'error')).always(()=>$b.prop('disabled',false).html('<i class="fas fa-check"></i> Submit Reviewer Rating'));
   });
 

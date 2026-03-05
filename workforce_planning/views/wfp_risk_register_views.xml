@@ -158,7 +158,7 @@
                 <filter name="unmitigated" string="No Mitigation Started"
                         domain="[('mitigation_status','=','not_started'),('state','=','open')]"/>
                 <separator/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter string="Risk Level"   name="group_level" context="{'group_by':'risk_level'}"/>
                     <filter string="Risk Type"    name="group_type"  context="{'group_by':'risk_type'}"/>
                     <filter string="Department"   name="group_dept"  context="{'group_by':'department_id'}"/>

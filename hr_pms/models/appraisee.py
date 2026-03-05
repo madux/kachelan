@@ -1163,7 +1163,7 @@ class PMS_Appraisee(models.Model):
         hyr_lines = self.mapped('hyr_kra_section_line_ids')
         validity_msg = []
         msg = """
-        You cannot submit this appraisal if all KRA lines progress status are not selected
+        Please fill progress status and comments of all KRA lines. 
         Also ensure the revise weightage is not less than 5"""
         if self.state == "hyr_admin_rating":
             non_rated_aa_hyr_lines = hyr_lines.filtered(lambda hyr: hyr.hyr_aa_rating == False)

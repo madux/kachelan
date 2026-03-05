@@ -352,7 +352,7 @@
                                     </form>
                                 </field>
                             </page>
-                            <page name="section_line_ids" string="Sections" invisible ="state not in ['draft', 'hyr_draft', 'hyr_functional_rating','functional_rating', 'reviewer_rating', 'done','signed']">
+                            <page name="section_line_ids" string="Sections" invisible ="state not in ['draft', 'hyr_draft', 'admin_rating', 'hyr_functional_rating','functional_rating', 'reviewer_rating', 'done','signed']">
                                 <div invisible="type_of_pms != 'hyr'">
                                     <p style="color: black;font-size: 14px;">MID YEAR KRA / Achievement(s)</p>
                                     <p style="color: red;" invisible = "instruction_html != False">* --Minimum of 5 lines and Maximun of 7 Lines to be added on this section </p>

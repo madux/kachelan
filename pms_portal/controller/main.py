@@ -118,12 +118,15 @@ class PMSPortalController(http.Controller):
                     'requester_name': l.requester_id.name if l.requester_id else ''}
 
         def curr_assess_line(l):
-            return {'id': l.id, 'name': l.name or '',
-                    'administrative_supervisor_rating': l.administrative_supervisor_rating,
-                    'functional_supervisor_rating': l.functional_supervisor_rating,
-                    'reviewer_rating': l.reviewer_rating,
-                    'assessment_type': l.assessment_type or 'none',
-                    'section_avg_scale': l.section_avg_scale}
+            return {
+                'id': l.id, 'name': l.name or '',
+                'administrative_supervisor_rating': l.administrative_supervisor_rating,
+                'functional_supervisor_rating': l.functional_supervisor_rating,
+                'reviewer_rating': l.reviewer_rating,
+                'assessment_type': l.assessment_type or 'none',
+                'section_avg_scale': l.section_avg_scale, 
+                # 'assessment_key': 'administrative_supervisor_rating' if 
+                    }
 
         def pot_assess_line(l):
             return {'id': l.id, 'name': l.name or '',
@@ -139,6 +142,10 @@ class PMSPortalController(http.Controller):
             'submitted_date': rec.submitted_date.strftime('%Y-%m-%d %H:%M') if rec.submitted_date else '',
             'employee_name': rec.employee_id.name,
             'job_title': rec.job_title or '',
+            'staff_id': rec.employee_id.employee_number or '',
+            'administrative_supervisor_id': rec.administrative_supervisor_id.name or '',
+            'manager_id': rec.manager_id.name or '',
+            'reviewer_id': rec.reviewer_id.name or '',
             'department': rec.department_id.name if rec.department_id else '',
             'appraisee_comment': rec.appraisee_comment or '',
             'has_admin_supervisor': bool(rec.administrative_supervisor_id),
@@ -338,60 +345,253 @@ class PMSPortalController(http.Controller):
 
     # ─── API: Save ratings (AA / FA / Reviewer) ───────────────────────────────
 
+    # @http.route('/pms/api/save-ratings', type='json', auth='user', methods=['POST'])
+    # def save_ratings(self, appraisal_id=None, section=None, lines=None, **kw):
+    #     employee = self._get_employee()
+    #     rec = request.env['pms.appraisee'].sudo().browse(appraisal_id)
+    #     if not rec.exists():
+    #         return {'error': 'Record not found.'}
+    #     is_aa       = rec.administrative_supervisor_id.id == employee.id if employee else False
+    #     is_fa       = rec.manager_id.id == employee.id if employee else False
+    #     is_reviewer = rec.reviewer_id.id == employee.id if employee else False
+    #     if not (is_aa or is_fa or is_reviewer):
+    #         return {'error': 'Not authorised to rate.'}
+
+    #     model_map = {
+    #         'kra': 'kra.section.line', 'lc': 'lc.section.line',
+    #         'fc': 'fc.section.line', 'training': 'training.section.line',
+    #         'current_assessment': 'current.assessment.section.line',
+    #         'potential_assessment': 'potential.assessment.section.line',
+    #     }
+    #     if section not in model_map:
+    #         return {'error': 'Invalid section.'}
+
+    #     # Model = request.env[model_map[section]].sudo()
+    #     for ld in lines:
+    #         if not ld.get('id'):
+    #             continue
+    #         model = ld.get('model')
+    #         Model = request.env[model_map[model]].sudo()
+    #         line = Model.browse(ld['id'])
+    #         if not line.exists():
+    #             continue
+    #         vals = {}
+    #         if is_aa:
+    #             vals['administrative_supervisor_rating'] = int(ld.get('administrative_supervisor_rating', 0))
+    #         if is_fa:
+    #             vals['functional_supervisor_rating'] = int(ld.get('functional_supervisor_rating', 0))
+    #         if is_reviewer:
+    #             vals['reviewer_rating'] = int(ld.get('reviewer_rating', 0))
+    #         # Assessment type (AA or FA can set)
+    #         if section in ('current_assessment', 'potential_assessment') and (is_aa or is_fa):
+    #             vals['assessment_type'] = ld.get('assessment_type', line.assessment_type)
+    #         if section == 'training':
+    #             vals = {'name': ld.get('name', ''), 'comments': ld.get('comments', '')}
+    #         if vals:
+    #             line.write(vals)
+    #         if model_map[section] in ['current.assessment.section.line', 'potential.assessment.section.line']:
+    #             line.onchange_assessment_type()
+
+    #     # Training: create new lines if FA
+    #     if section == 'training' and is_fa:
+    #         TrainLine = request.env['training.section.line'].sudo()
+    #         existing_ids = [l['id'] for l in lines if l.get('id')]
+    #         TrainLine.search([('training_section_id', '=', rec.id), ('id', 'not in', existing_ids)]).unlink()
+    #         for ld in lines:
+    #             if not ld.get('id'):
+    #                 TrainLine.create({'training_section_id': rec.id,
+    #                                   'name': ld.get('name', ''), 'comments': ld.get('comments', '')})
+    #     return {'success': True, 'message': 'Ratings saved.'}
+    # @http.route('/pms/api/save-ratings', type='json', auth='user', methods=['POST'])
+    # def save_ratings(self, appraisal_id=None, section=None, lines=None, **kw):
+    #     employee = self._get_employee()
+    #     rec = request.env['pms.appraisee'].sudo().browse(appraisal_id)
+    #     if not rec.exists():
+    #         return {'error': 'Record not found.'}
+    #     is_aa       = rec.administrative_supervisor_id.id == employee.id if employee else False
+    #     is_fa       = rec.manager_id.id == employee.id if employee else False
+    #     is_reviewer = rec.reviewer_id.id == employee.id if employee else False
+    #     if not (is_aa or is_fa or is_reviewer):
+    #         return {'error': 'Not authorised to rate.'}
+
+    #     model_map = {
+    #         'kra': 'kra.section.line', 'lc': 'lc.section.line',
+    #         'fc': 'fc.section.line', 'training': 'training.section.line',
+    #         'current_assessment': 'current.assessment.section.line',
+    #         'potential_assessment': 'potential.assessment.section.line',
+    #     }
+    #     # if section not in model_map:
+    #     #     return {'error': 'Invalid section.'}
+
+    #     # Model = request.env[model_map[section]].sudo()
+    #     model = None
+    #     for ld in lines:
+    #         _logger.info(f"ALL LINE LINES {lines}")
+
+    #         # if not ld.get('id'):
+    #         #     continue
+    #         model = section if section else ld.get('model')
+    #         Model = request.env[model_map[model]].sudo()
+    #         ID = ld['id'] or 0
+    #         line = Model.browse(ID)
+    #         if model == 'training':
+    #             _logger.info(f"now am doing trainig  {line}")
+    #         if model != 'training':
+    #             if not line.exists():
+    #                 continue
+    #         vals = {}
+    #         if is_aa:
+    #             vals['administrative_supervisor_rating'] = int(ld.get('administrative_supervisor_rating', 0))
+    #         if is_fa:
+    #             vals['functional_supervisor_rating'] = int(ld.get('functional_supervisor_rating', 0))
+    #         if is_reviewer:
+    #             vals['reviewer_rating'] = int(ld.get('reviewer_rating', 0))
+    #         # Assessment type (AA or FA can set)
+    #         if model in ('current_assessment', 'potential_assessment') and (is_aa or is_fa):
+    #             vals['assessment_type'] = ld.get('assessment_type', line.assessment_type)
+    #         if model == 'training':
+    #             _logger.info(f"i jammed training lines to create {line}")
+    #             vals = {'name': ld.get('name', ''), 'comments': ld.get('comments', ''), 'training_section_id': rec.id}
+    #         if vals:
+    #             line.write(vals)
+    #         if model_map[model] in ['current.assessment.section.line', 'potential.assessment.section.line']:
+    #             line.onchange_assessment_type()
+
+    #     # Training: create new lines if FA
+    #     if model == 'training' and is_fa:
+    #         _logger.info(f"Lines are {lines}")
+    #         TrainLine = request.env['training.section.line'].sudo()
+    #         existing_ids = [l['id'] for l in lines if l.get('id')]
+    #         TrainLine.search([('training_section_id', '=', rec.id), ('id', 'not in', existing_ids)]).unlink()
+    #         for ld in lines:
+
+    #             if ld.get('model') == 'training':
+    #                 _logger.info(f"Model for lines are {lines}")
+
+    #                 if not ld.get('id'):
+    #                     _logger.info(f"Model for lines are {lines}")
+
+    #                     TrainLine.create({'training_section_id': rec.id,
+    #                                   'name': ld.get('name', ''), 'comments': ld.get('comments', '')})
+    #     return {'success': True, 'message': 'Ratings saved.'}
+
     @http.route('/pms/api/save-ratings', type='json', auth='user', methods=['POST'])
     def save_ratings(self, appraisal_id=None, section=None, lines=None, **kw):
+
         employee = self._get_employee()
         rec = request.env['pms.appraisee'].sudo().browse(appraisal_id)
+
         if not rec.exists():
             return {'error': 'Record not found.'}
-        is_aa       = rec.administrative_supervisor_id.id == employee.id if employee else False
-        is_fa       = rec.manager_id.id == employee.id if employee else False
+
+        # -------------------------
+        # Authorization
+        # -------------------------
+        is_aa = rec.administrative_supervisor_id.id == employee.id if employee else False
+        is_fa = rec.manager_id.id == employee.id if employee else False
         is_reviewer = rec.reviewer_id.id == employee.id if employee else False
+
         if not (is_aa or is_fa or is_reviewer):
             return {'error': 'Not authorised to rate.'}
 
+        # -------------------------
+        # Model Mapping
+        # -------------------------
         model_map = {
-            'kra': 'kra.section.line', 'lc': 'lc.section.line',
-            'fc': 'fc.section.line', 'training': 'training.section.line',
+            'kra': 'kra.section.line',
+            'lc': 'lc.section.line',
+            'fc': 'fc.section.line',
+            'training': 'training.section.line',
             'current_assessment': 'current.assessment.section.line',
             'potential_assessment': 'potential.assessment.section.line',
         }
-        if section not in model_map:
-            return {'error': 'Invalid section.'}
 
-        Model = request.env[model_map[section]].sudo()
+        if not lines:
+            return {'success': True, 'message': 'Nothing to process.'}
+
+        # -------------------------
+        # Process Lines
+        # -------------------------
+        _logger.info(f"cxreated lines{lines}")
         for ld in lines:
-            if not ld.get('id'):
+
+            model_key = section if section else ld.get('model')
+            if not model_key or model_key not in model_map:
                 continue
-            line = Model.browse(ld['id'])
+
+            Model = request.env[model_map[model_key]].sudo()
+
+            # =========================================================
+            # TRAINING SECTION (CREATE OR UPDATE)
+            # =========================================================
+            if model_key == 'training':
+                vals = {
+                    'training_section_id': rec.id,
+                    'name': ld.get('name', ''),
+                    'comments': ld.get('comments', ''),
+                }
+                line_id = ld.get('id')
+                if line_id:
+                    line = Model.browse(line_id)
+                    if line.exists():
+                        line.write(vals)
+                    else:
+                        Model.create(vals)
+                else:
+                    Model.create(vals)
+
+                continue
+
+            # =========================================================
+            # OTHER SECTIONS (UPDATE ONLY)
+            # =========================================================
+            line_id = ld.get('id')
+            if not line_id:
+                continue
+
+            line = Model.browse(line_id)
             if not line.exists():
                 continue
+
             vals = {}
-            if is_aa:
-                vals['administrative_supervisor_rating'] = int(ld.get('administrative_supervisor_rating', 0))
-            if is_fa:
-                vals['functional_supervisor_rating'] = int(ld.get('functional_supervisor_rating', 0))
-            if is_reviewer:
-                vals['reviewer_rating'] = int(ld.get('reviewer_rating', 0))
-            # Assessment type (AA or FA can set)
-            if section in ('current_assessment', 'potential_assessment') and (is_aa or is_fa):
-                vals['assessment_type'] = ld.get('assessment_type', line.assessment_type)
-            if section == 'training':
-                vals = {'name': ld.get('name', ''), 'comments': ld.get('comments', '')}
+
+            # if is_aa:
+            #     vals['administrative_supervisor_rating'] = int(
+            #         ld.get('administrative_supervisor_rating', 0)
+            #     )
+
+            # if is_fa:
+            #     vals['functional_supervisor_rating'] = int(
+            #         ld.get('functional_supervisor_rating', 0)
+            #     )
+
+            # if is_reviewer:
+            #     vals['reviewer_rating'] = int(
+            #         ld.get('reviewer_rating', 0)
+            #     )
+            if is_aa and 'administrative_supervisor_rating' in ld:
+                vals['administrative_supervisor_rating'] = int(ld['administrative_supervisor_rating'])
+
+            if is_fa and 'functional_supervisor_rating' in ld:
+                vals['functional_supervisor_rating'] = int(ld['functional_supervisor_rating'])
+
+            if is_reviewer and 'reviewer_rating' in ld:
+                vals['reviewer_rating'] = int(ld['reviewer_rating'])
+
+            if model_key in ('current_assessment', 'potential_assessment') and (is_aa or is_fa):
+                vals['assessment_type'] = ld.get(
+                    'assessment_type',
+                    line.assessment_type
+                )
             if vals:
+                if model_key in ('current_assessment', 'potential_assessment'):
+                    _logger.info(f"{line.id} {vals} My assessment lines {ld} ")
                 line.write(vals)
 
-        # Training: create new lines if FA
-        if section == 'training' and is_fa:
-            TrainLine = request.env['training.section.line'].sudo()
-            existing_ids = [l['id'] for l in lines if l.get('id')]
-            TrainLine.search([('training_section_id', '=', rec.id), ('id', 'not in', existing_ids)]).unlink()
-            for ld in lines:
-                if not ld.get('id'):
-                    TrainLine.create({'training_section_id': rec.id,
-                                      'name': ld.get('name', ''), 'comments': ld.get('comments', '')})
-        return {'success': True, 'message': 'Ratings saved.'}
+                # if model_key in ('current_assessment', 'potential_assessment'):
+                #     line.onchange_assessment_type()
 
+        return {'success': True, 'message': 'Ratings saved successfully.'}
     # ─── API: Submit AA rating ────────────────────────────────────────────────
 
     @http.route('/pms/api/submit-aa-rating', type='json', auth='user', methods=['POST'])
@@ -403,7 +603,7 @@ class PMSPortalController(http.Controller):
         if rec.state != 'admin_rating':
             return {'error': 'Not in Admin Rating stage.'}
         try:
-            rec.action_submit_admin_rating()
+            rec.button_admin_supervisor_rating()
         except AttributeError:
             rec.write({'state': 'functional_rating'})
         return {'success': True, 'message': 'AA rating submitted to FA.'}
@@ -419,7 +619,7 @@ class PMSPortalController(http.Controller):
         if rec.state != 'functional_rating':
             return {'error': 'Not in Functional Rating stage.'}
         try:
-            rec.action_submit_functional_rating()
+            rec.button_functional_manager_rating()
         except AttributeError:
             rec.write({'state': 'reviewer_rating'})
         return {'success': True, 'message': 'FA rating submitted to Reviewer.'}
@@ -435,7 +635,7 @@ class PMSPortalController(http.Controller):
         if rec.state != 'reviewer_rating':
             return {'error': 'Not in Reviewer stage.'}
         try:
-            rec.action_submit_reviewer_rating()
+            rec.button_reviewer_manager_rating()
         except AttributeError:
             rec.write({'state': 'wating_approval'})
         return {'success': True, 'message': 'Reviewer rating submitted to HR.'}

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Workforce Planning Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link href="/workforce_planning/static/src/css/workforce_planning.css" rel="stylesheet" crossorigin="anonymous">
+
+  </head>
+  <body>
+
+    <div id="app">
+      <!-- ════ SIDEBAR ════ -->
+      <aside id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">WP</div>
+          <div class="sidebar-title">Workforce<br/>Planning</div>
+        </div>
+        <div id="sidebar-toggle" onclick="toggleSidebar()">
+          <i class="fa fa-chevron-left" id="sidebar-toggle-icon"></i>
+        </div>
+
+        <nav>
+          <div class="sidebar-section-label">Overview</div>
+          <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard', this)">
+            <i class="fa fa-gauge-high"></i>
+            <span class="nav-label">Dashboard</span>
+          </a>
+
+          <div class="sidebar-section-label">Analytics</div>
+          <a class="nav-item" data-page="analytics" onclick="showPage('analytics', this)">
+            <i class="fa fa-chart-area"></i>
+            <span class="nav-label">Analytics &amp; Reporting</span>
+          </a>
+          <a class="nav-item" data-page="performance" onclick="showPage('performance', this)">
+            <i class="fa fa-chart-line"></i>
+            <span class="nav-label">Performance Monitor</span>
+          </a>
+          <a class="nav-item" data-page="budget" onclick="showPage('budget', this)">
+            <i class="fa fa-coins"></i>
+            <span class="nav-label">Budget &amp; Cost</span>
+          </a>
+
+          <div class="sidebar-section-label">Planning</div>
+          <a class="nav-item" data-page="demand" onclick="showPage('demand', this)">
+            <i class="fa fa-binoculars"></i>
+            <span class="nav-label">Demand Forecasting</span>
+          </a>
+          <a id="supplypage" class="nav-item" data-page="supply" onclick="showPage('supply', this)">
+            <i class="fa fa-users"></i>
+            <span class="nav-label">Supply Analysis</span>
+          </a>
+          <a class="nav-item" data-page="gap" onclick="showPage('gap', this)">
+            <i class="fa fa-arrows-left-right"></i>
+            <span class="nav-label">Gap Analysis</span>
+          </a>
+          <a class="nav-item" data-page="recruitment" onclick="showPage('recruitment', this)">
+            <i class="fa fa-user-plus"></i>
+            <span class="nav-label">Recruitment Plans</span>
+          </a>
+          <a class="nav-item" data-page="training" onclick="showPage('training', this)">
+            <i class="fa fa-graduation-cap"></i>
+            <span class="nav-label">Training &amp; Dev</span>
+          </a>
+          <a class="nav-item" data-page="succession" onclick="showPage('succession', this)">
+            <i class="fa fa-sitemap"></i>
+            <span class="nav-label">Succession Planning</span>
+          </a>
+
+          <div class="sidebar-section-label">Risk</div>
+          <a class="nav-item" data-page="risk" onclick="showPage('risk', this)">
+            <i class="fa fa-triangle-exclamation"></i>
+            <span class="nav-label">Risk Register</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="nav-item" onclick="loadData(true)" style="margin-bottom:0">
+            <i class="fa fa-arrows-rotate"></i>
+            <span class="nav-label">Refresh Data</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ════ MAIN ════ -->
+      <div id="main">
+        <div id="topbar">
+          <h1><span id="page-title">Dashboard</span></h1>
+          <div class="topbar-meta" id="data-timestamp">Loading…</div>
+          <button class="btn btn-outline btn-sm" onclick="loadData(true)">
+            <i class="fa fa-arrows-rotate"></i> Refresh
+          </button>
+          <button class="btn btn-teal btn-sm" onclick="openCreateModal(null)">
+            <i class="fa fa-plus"></i> Create Record
+          </button>
+        </div>
+
+        <div id="content">
+          <!-- Loading state -->
+          <div id="loading-state" style="padding:60px 0;">
+            <div class="spinner"></div>
+            <p style="text-align:center; color:var(--text-3); margin-top:12px; font-size:13px;">Loading workforce data…</p>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: DASHBOARD
+          ══════════════════════════════════════ -->
+          <div id="page-dashboard" class="page" style="display:none">
+            <!-- KPI row -->
+            <div class="kpi-grid" id="kpi-grid"></div>
+
+            <div class="grid-5-3">
+              <!-- Left: Performance bars + Budget -->
+              <div>
+                <!-- Performance & Productivity -->
+                <div class="panel">
+                  <div class="panel-header">
+                    <h3><i class="fa fa-chart-line"></i> Performance &amp; Productivity</h3>
+                    <button class="btn btn-outline btn-sm" onclick="showPage('performance', document.querySelector('[data-page=performance]'))">View All</button>
+                  </div>
+                  <div class="panel-body">
+                    <div class="bar-list" id="dash-perf-bars">
+                      <div class="empty-state"><i class="fa fa-chart-bar"></i><p>No performance data yet</p></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Budget -->
+                <div class="panel">
+                  <div class="panel-header">
+                    <h3><i class="fa fa-coins"></i> Payroll &amp; Budget Overview</h3>
+                    <button class="btn btn-outline btn-sm" onclick="showPage('budget', document.querySelector('[data-page=budget]'))">View All</button>
+                  </div>
+                  <div class="panel-body" id="dash-budget-body">
+                    <div class="empty-state"><i class="fa fa-coins"></i><p>No budget plans found</p></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Demographics + Risk summary -->
+              <div>
+                <!-- Workforce Demographics -->
+                <div class="panel">
+                  <div class="panel-header">
+                    <h3><i class="fa fa-users"></i> Workforce Demographics</h3>
+                  </div>
+                  <div class="panel-body" id="dash-demographics">
+                    <div class="empty-state"><i class="fa fa-users"></i><p>No supply data</p></div>
+                  </div>
+                </div>
+
+                <!-- Top Risks -->
+                <div class="panel">
+                  <div class="panel-header">
+                    <h3><i class="fa fa-shield-halved"></i> Top Risks</h3>
+                    <button class="btn btn-outline btn-sm" onclick="showPage('risk', document.querySelector('[data-page=risk]'))">All Risks</button>
+                  </div>
+                  <div class="panel-body" id="dash-risks">
+                    <div class="empty-state"><i class="fa fa-shield"></i><p>No risks recorded</p></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom: Gap + Demand summary -->
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-header">
+                  <h3><i class="fa fa-arrows-left-right"></i> Gap Analysis Summary</h3>
+                  <button class="btn btn-outline btn-sm" onclick="showPage('gap', document.querySelector('[data-page=gap]'))">Full View</button>
+                </div>
+                <div class="panel-body">
+                  <div class="data-table-wrap">
+                    <table class="data-table" id="dash-gap-table">
+                      <thead><tr><th>Department</th><th>Period</th><th>Demand</th><th>Supply</th><th>Gap</th><th>Status</th></tr></thead>
+                      <tbody><tr><td colspan="6" style="text-align:center;color:var(--text-3)">No data</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3><i class="fa fa-binoculars"></i> Demand Forecasts</h3>
+                  <button class="btn btn-outline btn-sm" onclick="showPage('demand', document.querySelector('[data-page=demand]'))">Full View</button>
+                </div>
+                <div class="panel-body">
+                  <div class="data-table-wrap">
+                    <table class="data-table" id="dash-demand-table">
+                      <thead><tr><th>Title</th><th>Period</th><th>Current</th><th>Projected</th><th>Net</th></tr></thead>
+                      <tbody><tr><td colspan="5" style="text-align:center;color:var(--text-3)">No data</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: ANALYTICS
+          ══════════════════════════════════════ -->
+          <div id="page-analytics" class="page" style="display:none">
+            <div class="kpi-grid" id="analytics-kpi"></div>
+
+            <div class="grid-2" style="margin-bottom:20px">
+              <!-- Attrition Trend -->
+              <div class="panel">
+                <div class="panel-header"><h3><i class="fa fa-person-walking-arrow-right"></i> Attrition Rate Trend</h3></div>
+                <div class="panel-body">
+                  <div class="bar-list" id="attrition-chart"></div>
+                </div>
+              </div>
+              <!-- Cost per Hire -->
+              <div class="panel">
+                <div class="panel-header"><h3><i class="fa fa-sack-dollar"></i> Cost per Hire by Plan</h3></div>
+                <div class="panel-body">
+                  <div class="bar-list" id="cost-hire-chart"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <!-- Workforce Demographics breakdown -->
+              <div class="panel">
+                <div class="panel-header"><h3><i class="fa fa-chart-pie"></i> Workforce Demographics</h3></div>
+                <div class="panel-body" id="analytics-demographics"></div>
+              </div>
+              <!-- Productivity Trends -->
+              <div class="panel">
+                <div class="panel-header"><h3><i class="fa fa-arrow-trend-up"></i> Productivity Trends</h3></div>
+                <div class="panel-body">
+                  <div id="productivity-sparklines"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top:20px">
+              <div class="panel-header">
+                <h3><i class="fa fa-table"></i> All Records Summary</h3>
+              </div>
+              <div class="panel-body">
+                <div class="filter-bar">
+                  <input type="text" class="filter-input" id="analytics-search" placeholder="Search records…" oninput="filterAnalyticsTable()"/>
+                  <select class="filter-input filter-select" id="analytics-type-filter" onchange="filterAnalyticsTable()">
+                    <option value="">All Types</option>
+                    <option value="performance">Performance</option>
+                    <option value="budget">Budget</option>
+                    <option value="risk">Risk</option>
+                    <option value="gap">Gap Analysis</option>
+                    <option value="demand">Demand Forecast</option>
+                    <option value="recruitment">Recruitment</option>
+                    <option value="succession">Succession</option>
+                  </select>
+                  <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+                    <i class="fa fa-download"></i> Export CSV
+                  </button>
+                </div>
+                <div class="data-table-wrap">
+                  <table class="data-table" id="analytics-all-table">
+                    <thead><tr><th>Type</th><th>Reference</th><th>Department</th><th>Period</th><th>Status</th><th>Created By</th><th>Date</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: PERFORMANCE
+          ══════════════════════════════════════ -->
+          <div id="page-performance" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.performance.monitor')">
+                <i class="fa fa-plus"></i> Performance Report
+              </button>
+            </div>
+            <div class="kpi-grid" id="perf-kpi"></div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-list"></i> Performance Reports</h3>
+                <div style="display:flex;gap:8px">
+                  <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" id="perf-filter" oninput="filterTable('perf-table', this.value)"/>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="perf-table">
+                    <thead><tr><th>Reference</th><th>Department</th><th>Period</th><th>Headcount</th><th>Utilization</th><th>Absenteeism</th><th>Attrition</th><th>Efficiency</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: BUDGET
+          ══════════════════════════════════════ -->
+          <div id="page-budget" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.budget.plan')">
+                <i class="fa fa-plus"></i> Budget Plan
+              </button>
+            </div>
+            <div class="kpi-grid" id="budget-kpi"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-header"><h3><i class="fa fa-chart-bar"></i> Budget vs Actual</h3></div>
+                <div class="panel-body" id="budget-chart-body"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header"><h3><i class="fa fa-list"></i> Budget Plans</h3></div>
+                <div class="panel-body">
+                  <div class="data-table-wrap">
+                    <table class="data-table" id="budget-table">
+                      <thead><tr><th>Reference</th><th>Title</th><th>Period</th><th>Total Budget</th><th>Actual Spend</th><th>Variance</th><th>Utilisation</th><th>Status</th><th>Actions</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: DEMAND
+          ══════════════════════════════════════ -->
+          <div id="page-demand" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.demand.forecast')">
+                <i class="fa fa-plus"></i> Demand Forecast
+              </button>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-binoculars"></i> Demand Forecasts</h3>
+                <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" oninput="filterTable('demand-table', this.value)"/>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="demand-table">
+                    <thead><tr><th>Reference</th><th>Title</th><th>Department</th><th>Period</th><th>Current</th><th>Projected</th><th>Net Demand</th><th>Budget</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: SUPPLY
+          ══════════════════════════════════════ -->
+          <div id="page-supply" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.supply.analysis')">
+                <i class="fa fa-plus"></i> Supply Analysis
+              </button>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-users"></i> Supply Analyses</h3>
+                <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" oninput="filterTable('supply-table', this.value)"/>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="supply-table">
+                    <thead><tr><th>Reference</th><th>Department</th><th>Period</th><th>Headcount</th><th>Vacancies</th><th>Avg Age</th><th>High Perf %</th><th>Retirement Risk</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: GAP
+          ══════════════════════════════════════ -->
+          <div id="page-gap" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.gap.analysis')">
+                <i class="fa fa-plus"></i> Gap Analysis
+              </button>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-arrows-left-right"></i> Gap Analyses</h3>
+                <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" oninput="filterTable('gap-table', this.value)"/>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="gap-table">
+                    <thead><tr><th>Reference</th><th>Title</th><th>Department</th><th>Period</th><th>Demand</th><th>Supply</th><th>Gap</th><th>Shortage Roles</th><th>Critical</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: RECRUITMENT
+          ══════════════════════════════════════ -->
+          <div id="page-recruitment" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.recruitment.plan')">
+                <i class="fa fa-plus"></i> Recruitment Plan
+              </button>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-user-plus"></i> Recruitment Plans</h3>
+                <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" oninput="filterTable('recruitment-table', this.value)"/>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="recruitment-table">
+                    <thead><tr><th>Reference</th><th>Title</th><th>Department</th><th>Strategy</th><th>Positions</th><th>Budget</th><th>Actual Spend</th><th>Target Date</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: TRAINING
+          ══════════════════════════════════════ -->
+          <div id="page-training" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.training.plan')">
+                <i class="fa fa-plus"></i> Training Plan
+              </button>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-graduation-cap"></i> Training Plans</h3>
+                <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" oninput="filterTable('training-table', this.value)"/>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="training-table">
+                    <thead><tr><th>Reference</th><th>Program</th><th>Department</th><th>Type</th><th>Employees</th><th>Budget</th><th>Target Date</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: SUCCESSION
+          ══════════════════════════════════════ -->
+          <div id="page-succession" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.succession.plan')">
+                <i class="fa fa-plus"></i> Succession Plan
+              </button>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3><i class="fa fa-sitemap"></i> Succession Plans</h3>
+                <input type="text" class="filter-input" style="min-width:160px" placeholder="Filter…" oninput="filterTable('succession-table', this.value)"/>
+              </div>
+              <div class="panel-body">
+                <div class="data-table-wrap">
+                  <table class="data-table" id="succession-table">
+                    <thead><tr><th>Reference</th><th>Title</th><th>Critical Role</th><th>Criticality</th><th>Department</th><th>Incumbent</th><th>Vacancy Date</th><th>Risk Level</th><th>Candidates</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+              PAGE: RISK
+          ══════════════════════════════════════ -->
+          <div id="page-risk" class="page" style="display:none">
+            <div class="quick-create-bar">
+              <span>Quick Create:</span>
+              <button class="btn btn-teal btn-sm" onclick="openCreateModal('wfp.risk.register')">
+                <i class="fa fa-plus"></i> Risk Record
+              </button>
+            </div>
+            <div class="kpi-grid" id="risk-kpi"></div>
+            <div class="grid-5-3">
+              <div class="panel">
+                <div class="panel-header">
+                  <h3><i class="fa fa-table"></i> Risk Register</h3>
+                  <input type="text" class="filter-input" style="min-width:140px" placeholder="Filter…" oninput="filterTable('risk-table', this.value)"/>
+                </div>
+                <div class="panel-body">
+                  <div class="data-table-wrap">
+                    <table class="data-table" id="risk-table">
+                      <thead><tr><th>Reference</th><th>Risk Title</th><th>Type</th><th>Department</th><th>Level</th><th>Staff at Risk</th><th>Probability</th><th>Est. Impact</th><th>Status</th><th>Actions</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="panel">
+                  <div class="panel-header"><h3><i class="fa fa-fire"></i> Risk Heatmap</h3></div>
+                  <div class="panel-body" id="risk-heatmap"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /content -->
+      </div><!-- /main -->
+    </div><!-- /app -->
+
+    <!-- ══════ TOAST CONTAINER ══════ -->
+    <div id="toast-container"></div>
+
+    <!-- ══════════════════════════════════════════════
+        MASTER CREATE/EDIT MODAL
+    ══════════════════════════════════════════════ -->
+    <div class="modal-backdrop" id="modal-create">
+      <div class="modal modal-wide">
+        <div class="modal-header">
+          <div class="modal-icon" id="modal-icon"><i class="fa fa-plus"></i></div>
+          <div style="flex:1">
+            <h2 id="modal-title">Create Record</h2>
+            <p id="modal-subtitle">Fill in the details below</p>
+          </div>
+          <button class="modal-close" onclick="closeModal('modal-create')">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-form-body">
+          <!-- Dynamic form injected here -->
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('modal-create')">Cancel</button>
+          <div style="display:flex;gap:8px">
+            <span id="modal-save-msg" style="font-size:12px;color:var(--text-3);align-self:center"></span>
+            <button class="btn btn-teal" id="modal-save-btn" onclick="saveRecord()">
+              <i class="fa fa-save"></i> Save Record
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ VIEW RECORD MODAL ══════ -->
+    <div class="modal-backdrop" id="modal-view">
+      <div class="modal modal-wide">
+        <div class="modal-header">
+          <div class="modal-icon"><i class="fa fa-eye"></i></div>
+          <div style="flex:1">
+            <h2 id="view-modal-title">Record Details</h2>
+            <p id="view-modal-ref" style="font-family:var(--mono);font-size:11px;color:var(--text-3)"></p>
+          </div>
+          <button class="modal-close" onclick="closeModal('modal-view')">&times;</button>
+        </div>
+        <div class="modal-body" id="view-modal-body"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('modal-view')">Close</button>
+          <button class="btn btn-amber btn-sm" id="view-edit-btn" onclick="switchToEdit()">
+            <i class="fa fa-pen"></i> Edit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ CONFIRM DELETE MODAL ══════ -->
+    <div class="modal-backdrop" id="modal-confirm">
+      <div class="modal" style="max-width:420px">
+        <div class="modal-header">
+          <div class="modal-icon" style="background:rgba(232,84,84,0.15);color:var(--red)"><i class="fa fa-trash"></i></div>
+          <div style="flex:1"><h2>Delete Record</h2><p>This cannot be undone.</p></div>
+          <button class="modal-close" onclick="closeModal('modal-confirm')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="color:var(--text-2);font-size:13px" id="confirm-msg">Are you sure you want to delete this record?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('modal-confirm')">Cancel</button>
+          <button class="btn btn-danger" id="confirm-delete-btn">
+            <i class="fa fa-trash"></i> Delete
+          </button>
+        </div>
+      </div>
+    </div> 
+    <!-- ═══════════════════════ SCRIPTS ═══════════════════════════ -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="/workforce_planning/static/src/js/wps.js"></script>
+</body>
+</html>
